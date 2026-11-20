@@ -95,7 +95,6 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
 
             try {
                 const isRegistered = await hasRegisteredServiceVisit({
-                    email: driverContext.email,
                     contractId: effectiveContractId,
                 });
                 if (isMounted) {

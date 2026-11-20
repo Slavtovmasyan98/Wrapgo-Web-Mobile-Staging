@@ -290,6 +290,7 @@ export const ServiceVisit = ({contract}) => {
                 label="Date and time"
                 value={visitDateTime}
                 onChange={setVisitDateTime}
+                minimumDate={new Date()}
             />
 
             <Button_

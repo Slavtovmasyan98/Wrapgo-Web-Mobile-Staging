@@ -38,7 +38,7 @@ const formatTime = (value) => {
     });
 };
 
-export const ServiceDateTimePicker = ({label, value, onChange}) => {
+export const ServiceDateTimePicker = ({label, value, onChange, minimumDate}) => {
     const safeValue = value instanceof Date && !Number.isNaN(value.getTime()) ? value : new Date();
     const [activePicker, setActivePicker] = React.useState(null);
 
@@ -103,6 +103,7 @@ export const ServiceDateTimePicker = ({label, value, onChange}) => {
                                 mode="date"
                                 display="spinner"
                                 onChange={handleIOSDateChange}
+                                minimumDate={minimumDate}
                                 textColor={colors.textPrimary}
                                 themeVariant="dark"
                                 style={styles.iosPicker}
@@ -134,6 +135,7 @@ export const ServiceDateTimePicker = ({label, value, onChange}) => {
                             mode="date"
                             display="spinner"
                             onChange={handleAndroidDateChange}
+                            minimumDate={minimumDate}
                             themeVariant="dark"
                             style={styles.androidPicker}
                         />

@@ -22,14 +22,11 @@ const getServiceVisitRegistrationStorageKey = ({email, contractId}) => {
     return `${SERVICE_VISIT_REGISTRATION_KEY}:${encodeURIComponent(normalizedEmail)}:${encodeURIComponent(normalizedContractId)}`;
 };
 
-export const hasRegisteredServiceVisit = async ({email, contractId}) => {
-    const storageKey = getServiceVisitRegistrationStorageKey({email, contractId});
-    return (await AsyncStorage.getItem(storageKey)) === 'true';
-};
-
-export const markServiceVisitRegistered = async ({email, contractId}) => {
-    const storageKey = getServiceVisitRegistrationStorageKey({email, contractId});
-    await AsyncStorage.setItem(storageKey, 'true');
+export const hasRegisteredServiceVisit = async ({contractId}) => {
+  const {count, error} = await supabase.from('service_visits')
+    .select('id', {count: 'exact', head: true}).eq('contract_id', contractId);
+  if (error) throw error;
+  return (count ?? 0) > 0;
 };
 
 const normalizeWeeklyStat = (weeklyStat) => {
