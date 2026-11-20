@@ -65,13 +65,13 @@ M13	Add the missing Home and Contracts states	App	2D	Completed
 M14	Fix the Profile crash and totals	App	2D	Completed
 M12	Share one contract date helper based on the signing date	App	2D	Completed
 M21	Record service visits and block past dates	App	2D	Completed
-C1b	Call the Telegram function from the app, then revoke and rotate tokens	App and database	2D	Not started
+C1b	Call the Telegram function from the app, then revoke and rotate tokens	App and database	2D	Completed
 M22	Fix app.json, EAS environment and dependency versions	Build	2E	Completed
-C5	Move distance and hours calculation to the database	Database and app	3	Not started
-C3b	Make the bucket private and read through signed URLs	Storage and app	3	Not started
-M10	Submit wrap photos through one database function	Database and app	3	Not started
-M20	Replace AsyncStorage polling with one shared driver state	App	3	Not started
-M24	Add unit tests for the payout logic	Tests	3	Not started
+C5	Move distance and hours calculation to the database	Database and app	3	In progress (backend migration and uploadDriverLocationUpdatesV3 created)
+C3b	Make the bucket private and read through signed URLs	Storage and app	3	In progress (migration created, signedUrl function added)
+M10	Submit wrap photos through one database function	Database and app	3	In progress (backend migration created, submitWrapPhotosV3 added)
+M20	Replace AsyncStorage polling with one shared driver state	App	3	In progress (DriverProvider and DriverContext created)
+M24	Add unit tests for the payout logic	Tests	3	In progress (jest configured, weeklyStats.test.js created)
 Phase 1: backend only
 These seven tasks need no app release and are written to keep the builds already on phones working. Before you start, list the existing policies so you know what is already there.
 select schemaname, tablename, rowsecurity from pg_tables where schemaname = 'public';
