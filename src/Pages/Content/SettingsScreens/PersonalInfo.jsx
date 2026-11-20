@@ -1,6 +1,7 @@
 import {View, Text} from "react-native";
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {useDriver} from "../../../state/DriverContext";
 // COMPONENTS
 import { Input_ } from "../../../components/ui/inputs";
 import { DateInput } from "../../../components/ui/DateInput";
@@ -41,9 +42,9 @@ export default function PersonalInfo({setPage, setSettingsPage}) {
 
     const [userData, setUserData] = React.useState(defaultUserData);
     const [initialUserData, setInitialUserData] = React.useState(defaultUserData);
-
     const [status, setStatus] = React.useState({type: '', message: ''});
     const [saving, setSaving] = React.useState(false);
+    const {driver} = useDriver();
 
     const hasChanges = React.useMemo(() => {
         return JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -69,14 +70,12 @@ export default function PersonalInfo({setPage, setSettingsPage}) {
             setStatus({type: '', message: ''});
             const result = await updatePersonalInfo(payload);
 
-            // Show the email actually stored; a pending change keeps the current one.
-            const cached = JSON.parse((await AsyncStorage.getItem('userData')) || '{}');
             const savedData = {
                 ...userData,
-                email: cached.email || userData.email,
+                email: driver?.email || userData.email,
             };
             if (result.emailChangePending) {
-                savedData.email = cached.email || initialUserData.email;
+                savedData.email = driver?.email || initialUserData.email;
                 setStatus({
                     type: 'info',
                     message: `Check ${result.pendingEmail} (and your current email) to confirm the email change. Your email will update after confirmation.`,
@@ -95,29 +94,27 @@ export default function PersonalInfo({setPage, setSettingsPage}) {
     };
 
     React.useEffect(() => {
-        const fetchUserData = async () => {
+        const loadUserData = async () => {
             try {
                 await syncDriverEmailWithAuth().catch(() => null);
-                const userDataString = await AsyncStorage.getItem('userData');
-                if (userDataString) {
-                    const parsedData = JSON.parse(userDataString);
+                if (driver) {
                     const normalizedUserData = {
-                        fullName: parsedData.fullName || parsedData.name || "",
-                        email: parsedData.email || "",
-                        phone: parsedData.phone || parsedData.PhoneNumber || "",
-                        memberSince: parsedData.memberSince || parsedData.created_at || "",
-                        dateOfBirth: parsedData.dateOfBirth || parsedData.dateofbirsday || parsedData.birthDate || "",
+                        fullName: driver.fullName || driver.name || "",
+                        email: driver.email || "",
+                        phone: driver.phone || driver.PhoneNumber || "",
+                        memberSince: driver.memberSince || driver.created_at || "",
+                        dateOfBirth: driver.dateOfBirth || driver.dateofbirsday || driver.birthDate || "",
                     };
 
                     setUserData(normalizedUserData);
                     setInitialUserData(normalizedUserData);
                 }
             } catch (error) {
-                console.error('Error fetching user data from AsyncStorage:', error);
+                console.error('Error loading user data:', error);
             }
         };
-        fetchUserData();
-    }, []);
+        loadUserData();
+    }, [driver]);
     return (
         <FormScroll>
             <View style={{marginBottom: 50}}>
