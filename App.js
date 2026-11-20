@@ -3,9 +3,10 @@ import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import React from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { supabase } from './src/components/service/supabase';
+import { useRecovering } from './src/components/service/authFlow';
 import Content from './src/Pages/Content';
 import LocationPermissionGate from './src/components/screens/LocationPermissionGate';
 import {
@@ -31,7 +32,9 @@ function AppContent() {
     LufgaBlack: require('./src/styles/lufga/LufgaBlack.ttf'),
   });
 
-  const [isLogined, setIsLogined] = React.useState(null);
+  const [session, setSession] = React.useState(undefined);
+  const recovering = useRecovering();
+
   const [trackingState, setTrackingState] = React.useState(() => ({
     loading: !isExpoGo,
     ready: isExpoGo,
@@ -46,13 +49,14 @@ function AppContent() {
   }, [trackingState.ready]);
 
   React.useEffect(() => {
-    const checkLogin = async () => {
-      const logged = await AsyncStorage.getItem('isLogined');
-      setIsLogined(logged === 'true');
-    };
-
-    checkLogin();
+    supabase.auth.getSession().then(({data}) => setSession(data.session ?? null));
+    const {data: sub} = supabase.auth.onAuthStateChange((_event, next) => setSession(next ?? null));
+    return () => sub.subscription.unsubscribe();
   }, []);
+
+  const isLogined = session === undefined
+    ? null
+    : Boolean(session && !session.user.is_anonymous && !recovering);
 
   const refreshLocationTracking = React.useCallback(async ({
     requestPermissions = false,
@@ -114,7 +118,6 @@ function AppContent() {
 
     refreshLocationTracking();
 
-    // Settings changes (e.g. granting "Allow all the time") don't notify the app, so recheck on resume.
     const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active' && !trackingReadyRef.current) {
         refreshLocationTracking();
@@ -129,6 +132,15 @@ function AppContent() {
       }
     };
   }, [refreshLocationTracking]);
+
+  // Add Supabase token refresh handlers
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') supabase.auth.startAutoRefresh();
+      else supabase.auth.stopAutoRefresh();
+    });
+    return () => subscription.remove();
+  }, []);
 
   if (!fontsLoaded || isLogined === null) {
     return null;
@@ -161,7 +173,6 @@ function AppContent() {
     <View style={styles.screen}>
       <Content
         isLogined={isLogined}
-        setIsLogined={setIsLogined}
       />
       <StatusBar style="light" />
     </View>

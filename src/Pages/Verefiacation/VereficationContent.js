@@ -2,7 +2,6 @@ import {View, Text, StyleSheet, ActivityIndicator} from 'react-native';
 import React from 'react';
 import {colors, spacing, typography} from '../../styles/theme';
 import {Feather} from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // COMPONENTS
 import {ProgressBar} from '../../components/ui/ProgressBar';
@@ -193,7 +192,6 @@ export default function VereficationContent({setPage, signUpInfo}) {
                 await finalizeDriverRegistration(authUser.id, finalData);
                 await updateVehicleData(finalData.otp, finalData);
 
-                await AsyncStorage.setItem('isLogined', 'true');
                 setPage('content');
             } catch (err) {
                 console.log(err);

@@ -8,8 +8,10 @@ import {
     MAX_QUEUED_LOCATION_UPDATES,
 } from './constants';
 import {uploadDriverLocationUpdates} from '../service';
+import {supabase} from '../supabase';
 
 let isFlushingQueue = false;
+let queueLock = Promise.resolve();
 
 const isMissingAuthSessionError = (error) =>
     error?.name === 'AuthSessionMissingError' ||
@@ -72,51 +74,69 @@ const normalizeLocationUpdate = (location) => {
     };
 };
 
+const getDriverId = async () => {
+    const {data} = await supabase.auth.getSession();
+    return data.session?.user?.id || null;
+};
+
 export const enqueueLocationUpdates = async (updates) => {
     if (!Array.isArray(updates) || updates.length === 0) {
         return;
     }
 
+    const driverId = await getDriverId();
+    if (!driverId) {
+        return;
+    }
+
     const queuedUpdates = await readQueuedLocationUpdates();
-    const nextQueue = [...queuedUpdates, ...updates].slice(-MAX_QUEUED_LOCATION_UPDATES);
+    const stampedUpdates = updates.map((u) => ({...u, driver_id: driverId}));
+    const nextQueue = [...queuedUpdates, ...stampedUpdates].slice(-MAX_QUEUED_LOCATION_UPDATES);
 
     await writeQueuedLocationUpdates(nextQueue);
 };
 
 export const flushLocationQueue = async () => {
-    if (isFlushingQueue) {
-        return false;
-    }
+    return new Promise((resolve) => {
+        queueLock = queueLock.then(async () => {
+            if (isFlushingQueue) {
+                return false;
+            }
 
-    isFlushingQueue = true;
+            isFlushingQueue = true;
 
-    try {
-        const networkState = await Network.getNetworkStateAsync();
+            try {
+                const networkState = await Network.getNetworkStateAsync();
 
-        if (!networkState.isConnected || networkState.isInternetReachable === false) {
-            return false;
-        }
+                if (!networkState.isConnected || networkState.isInternetReachable === false) {
+                    resolve(false);
+                    return false;
+                }
 
-        const queuedUpdates = await readQueuedLocationUpdates();
+                const queuedUpdates = await readQueuedLocationUpdates();
 
-        if (queuedUpdates.length === 0) {
-            return true;
-        }
+                if (queuedUpdates.length === 0) {
+                    resolve(true);
+                    return true;
+                }
 
-        const pendingUpdates = [...queuedUpdates];
-        const chunkSize = 25;
+                const pendingUpdates = [...queuedUpdates];
+                const chunkSize = 25;
 
-        while (pendingUpdates.length > 0) {
-            const chunk = pendingUpdates.slice(0, chunkSize);
-            await uploadDriverLocationUpdates(chunk);
-            pendingUpdates.splice(0, chunk.length);
-            await writeQueuedLocationUpdates(pendingUpdates);
-        }
+                while (pendingUpdates.length > 0) {
+                    const chunk = pendingUpdates.slice(0, chunkSize);
+                    await uploadDriverLocationUpdates(chunk);
+                    pendingUpdates.splice(0, chunk.length);
+                    await writeQueuedLocationUpdates(pendingUpdates);
+                }
 
-        return true;
-    } finally {
-        isFlushingQueue = false;
-    }
+                resolve(true);
+                return true;
+            } finally {
+                isFlushingQueue = false;
+            }
+        });
+    });
 };
 
 export const persistLocationBatch = async (locations) => {

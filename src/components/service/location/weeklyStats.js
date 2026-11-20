@@ -183,12 +183,29 @@ const buildSortedPoints = ({previousPoint, locationUpdates}) => {
     const normalizedUpdates = (Array.isArray(locationUpdates) ? locationUpdates : [])
         .map((update) => {
             const timestamp = Number(update?.timestamp);
+            const accuracy = Number(update?.accuracy);
+            const speed = Number(update?.speed);
+            const isMocked = Boolean(update?.mocked);
 
             if (!Number.isFinite(update?.latitude) || !Number.isFinite(update?.longitude)) {
                 return null;
             }
 
             if (!Number.isFinite(timestamp)) {
+                return null;
+            }
+
+            // Filter out bad GPS points
+            if (accuracy > 50) {
+                return null;
+            }
+
+            if (isMocked) {
+                return null;
+            }
+
+            const speedKmh = toKmhFromMetersPerSecond(speed);
+            if (speedKmh > 160) {
                 return null;
             }
 

@@ -11,28 +11,28 @@ import ContentPage from './Content/Content';
 
 // Temp Page Success
 import Success from '../components/screens/Success';
+import { supabase } from '../components/service/supabase';
 // ------------------------------------------------------------------------
 
-export default function Content({isLogined, setIsLogined}) {
+export default function Content({isLogined}) {
     const [page, setPage] = React.useState(
         isLogined ? "content" : "onboarding"
     );
     const [signUpInfo, setSignUpInfo] = React.useState({});
     const [authInitialScreen, setAuthInitialScreen] = React.useState('signup');
 
-    const handleLogout = React.useCallback(() => {
-        setIsLogined(false);
+    const handleLogout = React.useCallback(async () => {
+        await supabase.auth.signOut();
         setSignUpInfo({});
         setAuthInitialScreen('signin');
         setPage('signupandsignin');
-    }, [setIsLogined]);
+    }, []);
 
     const handleAccountDeleted = React.useCallback(() => {
-        setIsLogined(false);
         setSignUpInfo({});
         setAuthInitialScreen('signup');
         setPage('onboarding');
-    }, [setIsLogined]);
+    }, []);
 
     React.useEffect(() => {
         if (isLogined) {
@@ -63,7 +63,6 @@ export default function Content({isLogined, setIsLogined}) {
             {page === "content" && (
                 <ContentPage
                     isLogined={isLogined}
-                    setIsLogined={setIsLogined}
                     onLogout={handleLogout}
                     onAccountDeleted={handleAccountDeleted}
                 />
