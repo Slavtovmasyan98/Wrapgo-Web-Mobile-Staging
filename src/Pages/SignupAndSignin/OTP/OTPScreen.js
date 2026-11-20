@@ -209,7 +209,7 @@ export default function OTPScreen({setLocalPage, setPage}) {
                     <Button_ 
                         title={resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend OTP"}
                         onPress={handleResendOTP}
-                        dispable={resendCooldown > 0}
+                        disabled={resendCooldown > 0}
                         style={{marginTop: spacing.md, backgroundColor: colors.surfaceMuted}}
                     />
                 )}

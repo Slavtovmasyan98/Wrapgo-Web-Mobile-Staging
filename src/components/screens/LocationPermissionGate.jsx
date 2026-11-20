@@ -99,12 +99,12 @@ export default function LocationPermissionGate({
                     <Button_
                         title={busy ? 'Working...' : copy.retryLabel}
                         onPress={onRetry}
-                        dispable={busy}
+                        disabled={busy}
                     />
                     <Button_
                         title="Open Settings"
                         onPress={onOpenSettings}
-                        dispable={busy}
+                        disabled={busy}
                         style={styles.secondaryButton}
                     />
                 </View>

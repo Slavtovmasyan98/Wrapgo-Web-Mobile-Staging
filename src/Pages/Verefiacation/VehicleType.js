@@ -94,7 +94,7 @@ export default function VehicleType({collectedData, setCollectedData, validation
         <View style={styles.screen}>
             <View style={styles.row}>
                 <Text style={styles.labelText}>I own this vehicle</Text>
-                <ToggleButton_ dispable={true} onPress={(value) => handleToggleChange('ownVehicle', value)} />
+                <ToggleButton_ disabled={true} onPress={(value) => handleToggleChange('ownVehicle', value)} />
             </View>
 
             <View style={[styles.row, {marginTop: spacing.lg}]}>

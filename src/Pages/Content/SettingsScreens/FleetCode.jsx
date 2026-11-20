@@ -109,7 +109,7 @@ export default function FleetCode({code = "", userEmail = "", setSettingsPage}) 
             {!!successText && <Text style={styles.successText}>{successText}</Text>}
 
             {hasChanges && (
-                <Button_ title={isSaving ? "Saving..." : "Save Code"} onPress={handleSave} dispable={isSaving} />
+                <Button_ title={isSaving ? "Saving..." : "Save Code"} onPress={handleSave} disabled={isSaving} />
             )}
         </FormScroll>
     )

@@ -2,9 +2,9 @@ import {ActivityIndicator, Text, Pressable} from 'react-native';
 import React from 'react';
 import {colors, radius, spacing, typography} from '../../styles/theme';
 
-export const Button_ = ({title, onPress, style, dispable, disabled, loading = false}) => {
+export const Button_ = ({title, onPress, style, disabled, loading = false}) => {
   const [isPressed, setIsPressed] = React.useState(false);
-  const isDisabled = Boolean(dispable || disabled || loading || isPressed);
+  const isDisabled = Boolean(disabled || loading || isPressed);
 
   const handlePress = async () => {
     if (isDisabled || typeof onPress !== 'function') return;
@@ -35,7 +35,7 @@ export const Button_ = ({title, onPress, style, dispable, disabled, loading = fa
         style,
         isDisabled && {backgroundColor: colors.accentDisabled},
         ]}>
-        {loading || isPressed || dispable || disabled ? (
+        {loading || isPressed || disabled ? (
           <ActivityIndicator color={colors.textOnAccent} />
         ) : (
           <Text style={{color: colors.textOnAccent, fontSize: typography.sizeLg, fontFamily: typography.familyMedium}}>{title}</Text>

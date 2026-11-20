@@ -8,12 +8,12 @@ const TRACK_HEIGHT = 32;
 const PADDING = 4;
 const TRAVEL = TRACK_WIDTH - THUMB_SIZE - PADDING * 2;
 
-export const ToggleButton_ = ({onPress, dispable, style}) => {
+export const ToggleButton_ = ({onPress, disabled, style}) => {
     const [isOn, setIsOn] = React.useState(false);
     const animation = React.useRef(new Animated.Value(0)).current;
 
     const handlePress = () => {
-        if (dispable) return;
+        if (disabled) return;
         const nextValue = !isOn;
         setIsOn(nextValue);
         if (onPress) onPress(nextValue);
@@ -38,7 +38,7 @@ export const ToggleButton_ = ({onPress, dispable, style}) => {
     return (
         <Pressable
             onPress={handlePress}
-            disabled={dispable}
+            disabled={disabled}
             style={{
                 width: TRACK_WIDTH,
                 height: TRACK_HEIGHT,
@@ -46,7 +46,7 @@ export const ToggleButton_ = ({onPress, dispable, style}) => {
                 backgroundColor: colors.surface,
                 justifyContent: 'center',
                 padding: PADDING,
-                opacity: dispable ? 0.5 : 1,
+                opacity: disabled ? 0.5 : 1,
                 ...style,
             }}
         >

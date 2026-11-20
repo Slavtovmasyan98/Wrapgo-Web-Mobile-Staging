@@ -80,7 +80,7 @@ export default function Signin({setLocalPage, setPage}) {
             <Pressable onPress={() => {setLocalPage('otp')}} style={{alignSelf: 'flex-end', marginTop: 2}}>
                 <Text style={styles.forgotPassword}>Forgot Password?</Text>
             </Pressable>
-            <Button_ style={{marginTop: 20}} title="Sign In" onPress={handleSignIn} dispable={false} />
+            <Button_ style={{marginTop: 20}} title="Sign In" onPress={handleSignIn} disabled={false} />
             <View style={{flexDirection: 'row', alignItems: 'center', marginTop: 20}}>
                 <Text style={{color: colors.textMuted, fontSize: typography.sizeSm, fontFamily: typography.familyRegular}}>Don't have an account?</Text>
                 <Pressable onPress={() => setLocalPage('signup')}><Text style={{color: colors.accent, marginLeft: 5, fontSize: typography.sizeSm, fontFamily: typography.familyRegular}}>Sign Up</Text></Pressable>

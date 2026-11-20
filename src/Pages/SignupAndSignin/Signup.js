@@ -123,7 +123,7 @@ export default function Signup({setLocalPage, setPage, signUpInfo}) {
             {submitAttempted && formErrors.isAgreed && (
                 <Text style={styles.checkboxError}>{formErrors.isAgreed}</Text>
             )}
-            <Button_ title="Sign Up" onPress={handleSubmit} dispable={false} />
+            <Button_ title="Sign Up" onPress={handleSubmit} disabled={false} />
 
             <Text style={styles.signinText}>Already have an account? <Text style={{color: colors.accent}} onPress={() => setLocalPage('signin')}>Sign In</Text></Text>
             </FormScroll>

@@ -24,7 +24,7 @@ const OnboardingContent = ({ setPage }) => {
             {slidePage === 0 && <Page1 />}
             {slidePage === 1 && <Page2 />}
             {slidePage === 2 && <Page3 />}
-            <Button_ title={slidePage === 2 ? "Done" : "Next"} onPress={() => buttonHandler()} dispable={false} />
+            <Button_ title={slidePage === 2 ? "Done" : "Next"} onPress={() => buttonHandler()} disabled={false} />
         </View>
     );
 }

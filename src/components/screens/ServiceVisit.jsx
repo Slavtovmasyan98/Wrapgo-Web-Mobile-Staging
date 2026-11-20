@@ -295,7 +295,7 @@ export const ServiceVisit = ({contract}) => {
             <Button_
                 title={isSubmitting ? 'Sending...' : 'Send to service'}
                 onPress={handleSendServiceVisit}
-                dispable={isSubmitting || isServiceLocationLoading || serviceLocation.length === 0}
+                disabled={isSubmitting || isServiceLocationLoading || serviceLocation.length === 0}
                 style={styles.submitButton}
             />
             </View>

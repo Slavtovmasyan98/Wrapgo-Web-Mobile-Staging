@@ -279,7 +279,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
                         title={(leftSidePhoto && rightSidePhoto) ? "Go Active" : "Go to Wrap"}
                         onPress={() => setSelectedTab("service_visit")}
                         style={{marginTop: 10}}
-                        dispable={isUploading}
+                        disabled={isUploading}
                     />
                 </>
             )}
