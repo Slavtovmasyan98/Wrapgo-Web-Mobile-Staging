@@ -12,6 +12,9 @@ import {supabase} from '../supabase';
 
 let isFlushingQueue = false;
 let queueLock = Promise.resolve();
+let lastFlushAt = 0;
+const FLUSH_INTERVAL_MS = 60000;
+const FLUSH_QUEUE_SIZE = 40;
 
 const isMissingAuthSessionError = (error) =>
     error?.name === 'AuthSessionMissingError' ||
@@ -151,6 +154,11 @@ export const persistLocationBatch = async (locations) => {
     await enqueueLocationUpdates(normalizedUpdates);
 
     try {
+        const queued = await readQueuedLocationUpdates();
+        if (Date.now() - lastFlushAt < FLUSH_INTERVAL_MS && queued.length < FLUSH_QUEUE_SIZE) {
+            return;
+        }
+        lastFlushAt = Date.now();
         await flushLocationQueue();
     } catch (error) {
         if (isMissingAuthSessionError(error)) {

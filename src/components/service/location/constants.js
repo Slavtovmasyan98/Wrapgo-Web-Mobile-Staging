@@ -3,15 +3,15 @@ import * as Location from 'expo-location';
 export const LOCATION_TASK_NAME = 'wrapgo-background-location-task';
 export const LOCATION_QUEUE_STORAGE_KEY = 'wrapgo-location-update-queue';
 export const LOCATION_PERMISSION_REQUESTED_KEY = 'wrapgo-location-permission-requested';
-export const MAX_QUEUED_LOCATION_UPDATES = 1000;
+export const MAX_QUEUED_LOCATION_UPDATES = 3000;
 
 export const LOCATION_TASK_OPTIONS = {
-    accuracy: Location.Accuracy.BestForNavigation,
+    accuracy: Location.Accuracy.High,
     activityType: Location.ActivityType.AutomotiveNavigation,
-    deferredUpdatesDistance: 0,
-    deferredUpdatesInterval: 0,
+    deferredUpdatesDistance: 250,
+    deferredUpdatesInterval: 60000,
     deferredUpdatesTimeout: 0,
-    distanceInterval: 5,
+    distanceInterval: 25,
     mayShowUserSettingsDialog: true,
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
