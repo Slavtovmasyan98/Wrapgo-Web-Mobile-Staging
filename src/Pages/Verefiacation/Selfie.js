@@ -6,25 +6,55 @@ import {
   Image,
   StyleSheet,
   Linking,
+  Alert,
+  AppState,
 } from 'react-native';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {colors, spacing, typography} from '../../styles/theme';
 import {Button_} from '../../components/ui/buttons';
 
 export default function SelfieScreen({collectedData, setCollectedData, validationErrors}) {
-    const [permission, requestPermission] = useCameraPermissions();
+    const [permission, requestPermission, getPermission] = useCameraPermissions();
     const cameraRef = useRef(null);
+    const autoRequested = useRef(false);
 
     const [photo, setPhoto] = useState(collectedData?.selfieLocalUri || null);
     const [cameraTextState, setCameraTextState] = useState(true);
     const [captureError, setCaptureError] = useState('');
 
+    const requestCameraAccess = React.useCallback(async () => {
+        try {
+            const result = await requestPermission();
+            if (!result.granted) {
+                // Permission denied
+            }
+        } catch (error) {
+            setCaptureError(error?.message || 'Could not request camera access.');
+        }
+    }, [requestPermission]);
+
     useEffect(() => {
-        if (!permission) return;
-        if (!permission.granted && permission.canAskAgain) requestPermission();
+        if (permission?.status === 'undetermined' && !autoRequested.current) {
+            autoRequested.current = true;
+            requestCameraAccess();
+        }
+    }, [permission?.status, requestCameraAccess]);
+
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (state) => {
+            if (state === 'active') {
+                getPermission().catch((error) => {
+                    setCaptureError(error?.message || 'Could not check camera access.');
+                });
+            }
+        });
+        return () => subscription.remove();
+    }, [getPermission]);
+
+    useEffect(() => {
         const timer = setTimeout(() => setCameraTextState(false), 5000);
         return () => clearTimeout(timer);
-    }, [permission]);
+    }, []);
 
     const takeSelfie = async () => {
         if (!cameraRef.current) return;
@@ -57,9 +87,9 @@ export default function SelfieScreen({collectedData, setCollectedData, validatio
                     A selfie is mandatory to complete your registration. Grant camera access to continue.
                 </Text>
                 {permission.canAskAgain ? (
-                    <Button_ title="Grant Camera Access" onPress={requestPermission} style={{marginTop: spacing.lg}} />
+                    <Button_ title="Grant Camera Access" onPress={requestCameraAccess} style={{marginTop: spacing.lg}} />
                 ) : (
-                    <Button_ title="Open Settings" onPress={() => Linking.openSettings()} style={{marginTop: spacing.lg}} />
+                    <Button_ title="Open Settings" onPress={() => Linking.openSettings().catch(() => {})} style={{marginTop: spacing.lg}} />
                 )}
             </View>
         );
@@ -165,6 +195,13 @@ const styles = StyleSheet.create({
     fontFamily: typography.familyRegular,
     fontSize: typography.sizeMd,
     textAlign: 'center',
+  },
+  permissionButton: {
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.md,
+    borderRadius: spacing.md,
+    backgroundColor: colors.surfaceMuted,
   },
   frame: {
     width: SIZE,
