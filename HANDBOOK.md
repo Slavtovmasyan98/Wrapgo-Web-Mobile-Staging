@@ -57,16 +57,16 @@ M9	Fix sign-up, password reset and the blank back button	App	2B	Completed
 M5	Fix the verification step numbers	App	2C	Completed
 M6	Let a half-registered driver resume verification	App	2C	Completed
 M7	Validate the invite code and stop resetting stats	App	2C	Completed
-M16	Fix the selfie permission loop and add recovery	App	2C	Not started
-M17	Keep document upload state and drop the extra permission	App	2C	Not started
-M15	Block double submits on every button	App	2C	Not started
-M18	Resize photos before upload and check the read	App	2C	Not started
-M13	Add the missing Home and Contracts states	App	2D	Not started
-M14	Fix the Profile crash and totals	App	2D	Not started
-M12	Share one contract date helper based on the signing date	App	2D	Not started
-M21	Record service visits and block past dates	App	2D	Not started
+M16	Fix the selfie permission loop and add recovery	App	2C	Completed
+M17	Keep document upload state and drop the extra permission	App	2C	Completed
+M15	Block double submits on every button	App	2C	Completed
+M18	Resize photos before upload and check the read	App	2C	Completed
+M13	Add the missing Home and Contracts states	App	2D	Completed
+M14	Fix the Profile crash and totals	App	2D	Completed
+M12	Share one contract date helper based on the signing date	App	2D	Completed
+M21	Record service visits and block past dates	App	2D	Completed
 C1b	Call the Telegram function from the app, then revoke and rotate tokens	App and database	2D	Not started
-M22	Fix app.json, EAS environment and dependency versions	Build	2E	Not started
+M22	Fix app.json, EAS environment and dependency versions	Build	2E	Completed
 C5	Move distance and hours calculation to the database	Database and app	3	Not started
 C3b	Make the bucket private and read through signed URLs	Storage and app	3	Not started
 M10	Submit wrap photos through one database function	Database and app	3	Not started
