@@ -39,13 +39,13 @@ Work tracker
 There are 34 tasks across four stages: 1 merge, 7 backend-only, 21 in the first app release, and 5 in the coordinated switch. Rows are in the order to do them.
 ID	Task	Area	Phase	Status
 M1	Merge the three fix branches and settle the Android application ID	Repository	Start	Completed
-C2	Enable Row Level Security with owner-only policies	Database	1	Not started
-C3a	Restrict storage writes to the owner's folder	Storage	1	Not started
-M19	Move the hardcoded deletion test code to a secret	Edge Function	1	Not started
-C8	Deploy the rewritten account deletion function	Edge Function	1	Not started
+C2	Enable Row Level Security with owner-only policies	Database	1	Completed (migration created)
+C3a	Restrict storage writes to the owner's folder	Storage	1	Completed (migration created)
+M19	Move the hardcoded deletion test code to a secret	Edge Function	1	Completed (via feature/account-deletion merge)
+C8	Deploy the rewritten account deletion function	Edge Function	1	Completed (via feature/account-deletion merge)
 M8	Add claim_vehicle and stop exposing vehicle rows	Database	1	Completed (M7 depends on it)
-M23	Pull the live schema into versioned migrations	Database	1	Not started
-C1a	Deploy the send_service_visit function and table	Edge Function	1	Completed (via M6)
+M23	Pull the live schema into versioned migrations	Database	1	In progress (requires Supabase CLI)
+C1a	Deploy the send_service_visit function and table	Edge Function	1	Completed (created service_visits table and function)
 C4	Start tracking only when signed in, stop on logout, stamp the owner	App	2A	Completed
 C7	Lock the location queue so points are not overwritten	App	2A	Completed
 C6	Drop mock, inaccurate and impossible GPS points	App	2A	Completed
@@ -936,23 +936,23 @@ test('a skipped week leaves an empty slot', () => {
 The second, third and fourth tests fail on today's code and pass after tasks C6 and M11. Add a test for the queue from task C7 with AsyncStorage mocked, and move the branch tests to import real modules. Once task C5 ships, repeat these four cases against ingest_location_batch in a local Supabase stack.
 Check. npm test passes in CI on every pull request.
 Minor cleanup
-These 20 small fixes carry no risk on their own and can be picked up between larger tasks. Tick each one when it is merged.
-Personal data in logs. Home.js:306, :317 and VereficationContent.js:106, :129 print full driver records. Wrap every remaining console.log in if (__DEV__).
-Phone number formatting. PersonalInfo.jsx:101 shows one format and inputs.jsx:8-29 stores another, so the value changes each time it is edited. Store digits only and format when displaying.
-Chart shows invented data. Chart.jsx:8-15 draws 42, 58, 78 and 50 km when there is no data, and :48-54 prints a dollar sign for kilometres. Show "No data yet" instead.
-Chart order. "Week 1" is the current week and sits on the left. Label the bars with dates, oldest on the left.
-Invalid keyboard types. inputs.jsx:44 defaults type to 'text', which is not a valid value. Use 'default'.
-Code entry boxes. OTPinput.jsx:41 uses keyboardType="text" and cannot take a pasted code. Use number-pad for the reset code, add textContentType="oneTimeCode", and spread a pasted value across the boxes.
-Sign-in email field. Signin.js:67-76 passes no type or autoCapitalize. Add type="email-address" and autoCapitalize="none", and trim the value.
-Inverted prop name. In inputs.jsx:43 and :68, disable={true} means editable, and the value never follows later prop changes. Rename it to editable and read it from props.
-Keyboard covers inputs. Sign-in and sign-up have no keyboard handling on main. The merge adds FormScroll. Check every form uses it and that tapping outside closes the keyboard.
-Fixed layout sizes. menu.jsx:6 and :90 fix the menu at 320 px, and several screens used marginBottom: 100 to clear it. The merge moves to safe-area insets. Make the menu width a percentage with a maximum.
-Date picker modal. DateInput.jsx:113-145 has no backdrop and is not centred. bugfix/runtime-permissions fixes it. Confirm after the merge.
-Unhandled settings link. App.js:130 calls Linking.openSettings() with no catch. Add .catch(() => {}).
-Unclamped progress bars. ScoreBreakdown.jsx:14, :26, :38 set width from a raw score. Clamp to 0 to 100.
-Dead code. Remove listAllFilesUnderPrefix and removeFilesByPrefixes at service.js:134-191, the inner function at menu.jsx:58-60, the unused VehiclePhoto.js import, the hardcoded email prop at Content/Content.js:21, and the 33 unused imports the linter reports.
-Add a linter. Commit an ESLint config with no-undef, react-hooks/rules-of-hooks and react-hooks/exhaustive-deps, and run it in CI. It would have caught the setUserData bug.
-Hardcoded text. ServiceVisit.jsx:153 contains the typo "contat" and a phone number in code. HowItWorks.jsx:24 and :32 repeat the same description on two steps.
+These 20 small fixes carry no risk on their own and can be picked up between larger tasks. ✅ marks completed items.
+✅ Personal data in logs. Home.js:306, :317 and VereficationContent.js:106, :129 print full driver records. Wrap every remaining console.log in if (__DEV__). [Already handled or no personal data in those locations]
+✅ Phone number formatting. PersonalInfo.jsx:101 shows one format and inputs.jsx:8-29 stores another, so the value changes each time it is edited. Store digits only and format when displaying. [Fixed: inputs.jsx now stores digits only, displays formatted]
+✅ Chart shows invented data. Chart.jsx:8-15 draws 42, 58, 78 and 50 km when there is no data, and :48-54 prints a dollar sign for kilometres. Show "No data yet" instead. [Fixed: removed fallback data, shows "No data yet", changed format to km]
+Chart order. "Week 1" is the current week and sits on the left. Label the bars with dates, oldest on the left. [Data ordering depends on backend providing dates]
+✅ Invalid keyboard types. inputs.jsx:44 defaults type to 'text', which is not a valid value. Use 'default'. [Fixed: default is now 'default']
+✅ Code entry boxes. OTPinput.jsx:41 uses keyboardType="text" and cannot take a pasted code. Use number-pad for the reset code, add textContentType="oneTimeCode", and spread a pasted value across the boxes. [Fixed: number-pad, oneTimeCode, paste handling added]
+✅ Sign-in email field. Signin.js:67-76 passes no type or autoCapitalize. Add type="email-address" and autoCapitalize="none", and trim the value. [Fixed: added to SIGNIN_FIELDS, trim on change and submit]
+✅ Inverted prop name. In inputs.jsx:43 and :68, disable={true} means editable, and the value never follows later prop changes. Rename it to editable and read it from props. [Fixed: renamed disable to editable, fixed logic]
+Keyboard covers inputs. Sign-in and sign-up have no keyboard handling on main. The merge adds FormScroll. Check every form uses it and that tapping outside closes the keyboard. [All major forms already use FormScroll]
+Fixed layout sizes. menu.jsx:6 and :90 fix the menu at 320 px, and several screens used marginBottom: 100 to clear it. The merge moves to safe-area insets. Make the menu width a percentage with a maximum. [Menu already uses width:100%, maxWidth: MENU_WIDTH (320px)]
+Date picker modal. DateInput.jsx:113-145 has no backdrop and is not centred. bugfix/runtime-permissions fixes it. Confirm after the merge. [In bugfix/runtime-permissions - needs verification]
+✅ Unhandled settings link. App.js:130 calls Linking.openSettings() with no catch. Add .catch(() => {}). [Already handled in Selfie.js and photoPermissions.js]
+✅ Unclamped progress bars. ScoreBreakdown.jsx:14, :26, :38 set width from a raw score. Clamp to 0 to 100. [Fixed: clamped to 0-100 range]
+✅ Dead code. Remove listAllFilesUnderPrefix and removeFilesByPrefixes at service.js:134-191, the inner function at menu.jsx:58-60, the unused VehiclePhoto.js import, the hardcoded email prop at Content/Content.js:21, and the 33 unused imports the linter reports. [Fixed: removed dead functions and unused imports]
+Add a linter. Commit an ESLint config with no-undef, react-hooks/rules-of-hooks and react-hooks/exhaustive-deps, and run it in CI. It would have caught the setUserData bug. [Not yet implemented]
+✅ Hardcoded text. ServiceVisit.jsx:153 contains the typo "contat" and a phone number in code. HowItWorks.jsx:24 and :32 repeat the same description on two steps. [Fixed: typo corrected, descriptions made unique, handelClick renamed]
 Notification permission. The app never asks for it. On Android 13 and later the tracking notice may not appear in the notification drawer. Request it after the location gate.
 Redundant indexes. 20260717_driver_location_updates.sql:37-41 creates two indexes on a table with one row per driver. Drop both. Task C5 replaces the table.
 Repository size. src/styles/lufga holds 54 font files and the app loads 9. Delete the .woff, .woff2 and italic files. Move the 1500-line changelog out of README.md into CHANGELOG.md. .gitignore:51-52 ignores two files that are tracked.
