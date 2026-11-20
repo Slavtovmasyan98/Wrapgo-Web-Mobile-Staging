@@ -12,7 +12,7 @@ port = 54322
 # Port for local Supabase Studio
 port = 54323
 
-[inbucket]
+[local_smtp]
 # Port for local email testing
 port = 54324
 
