@@ -5,42 +5,48 @@ import { Feather } from "@expo/vector-icons";
 
 export function ScoreBreakdown({safety, acceptance, activity}) {
     const score = Math.round((safety + acceptance + activity) / 3);
+    
+    // Clamp values to 0-100%
+    const clampedSafety = Math.max(0, Math.min(100, safety));
+    const clampedAcceptance = Math.max(0, Math.min(100, acceptance));
+    const clampedActivity = Math.max(0, Math.min(100, activity));
+    
     return (
         <View style={styles.scoreContainer}>
             <Text style={styles.scoreTitle}>Score Breakdown</Text>
             <View>
                 <View style={styles.loaderBlock}>
                     <View style={styles.loaderBG}>
-                        <View style={[styles.loader, {width: `${safety}%`}]}></View>
+                        <View style={[styles.loader, {width: `${clampedSafety}%`}]}></View>
                     </View>
                 </View>
                 <View style={{display:"flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                     <Text style={styles.loaderLabel}>Safety</Text>
-                    <Text style={styles.loaderValue}>{safety}%</Text>
+                    <Text style={styles.loaderValue}>{Math.round(clampedSafety)}%</Text>
                 </View>
             </View>
 
             <View>
                 <View style={styles.loaderBlock}>
                     <View style={styles.loaderBG}>
-                        <View style={[styles.loader, {width: `${acceptance}%`}]}></View>
+                        <View style={[styles.loader, {width: `${clampedAcceptance}%`}]}></View>
                     </View>
                 </View>
                 <View style={{display:"flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                     <Text style={styles.loaderLabel}>Acceptance</Text>
-                    <Text style={styles.loaderValue}>{acceptance}%</Text>
+                    <Text style={styles.loaderValue}>{Math.round(clampedAcceptance)}%</Text>
                 </View>
             </View>
 
             <View>
                 <View style={styles.loaderBlock}>
                     <View style={styles.loaderBG}>
-                        <View style={[styles.loader, {width: `${activity}%`}]}></View>
+                        <View style={[styles.loader, {width: `${clampedActivity}%`}]}></View>
                     </View>
                 </View>
                 <View style={{display:"flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
                     <Text style={styles.loaderLabel}>Activity</Text>
-                    <Text style={styles.loaderValue}>{activity}%</Text>
+                    <Text style={styles.loaderValue}>{Math.round(clampedActivity)}%</Text>
                 </View>
             </View>
         </View>

@@ -70,12 +70,17 @@ export const Input_ = ({
 
   const handleChangeText = (nextText) => {
     if (type === 'phone-pad') {
-      onChangeText?.(formatPhoneNumber(nextText));
+      // For phone input, store only digits; display formatting happens externally
+      const digits = String(nextText).replace(/\D/g, '').slice(0, 15);
+      onChangeText?.(digits);
       return;
     }
 
     onChangeText?.(nextText);
   };
+
+  // Format phone number for display (but store as digits)
+  const displayValue = type === 'phone-pad' ? formatPhoneNumber(value) : value;
 
   return (
     <View style={{width: '100%', marginVertical: 4}}>
@@ -108,14 +113,11 @@ export const Input_ = ({
 
         <TextInput
           placeholder={placeholder}
-          value={value}
+          value={displayValue}
           onChangeText={handleChangeText}
           keyboardType={isPassword ? 'default' : type}
           onFocus={event => {
             setIsFocused(true);
-            if (type === 'phone-pad' && !String(value || '').trim()) {
-              onChangeText?.(PHONE_PREFIX);
-            }
             onFocus?.(event);
           }}
           onBlur={event => {
