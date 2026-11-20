@@ -22,10 +22,10 @@ const getFileExtension = (uri = '') => {
 };
 
 export default function VehicleDocuments({collectedData, setCollectedData, validationErrors = {}}) {
-    const [documents, setDocuments] = React.useState({
-        frontView: collectedData.vehicleRegistrationDoc?.frontView || null,
-        backView: collectedData.vehicleRegistrationDoc?.backView || null,
-    });
+    const [documents, setDocuments] = React.useState(() => ({
+        frontView: collectedData.vehicleRegistrationDoc?.frontView ?? null,
+        backView: collectedData.vehicleRegistrationDoc?.backView ?? null,
+    }));
     const [uploading, setUploading] = React.useState({
         front: false,
         back: false,
@@ -66,19 +66,11 @@ export default function VehicleDocuments({collectedData, setCollectedData, valid
                 contentType: asset.mimeType || `image/${extension}`,
             });
 
-            const nextDocuments = {
-                ...documents,
-                [side === 'front' ? 'frontView' : 'backView']: uploaded.publicUrl,
-            };
-            setDocuments(nextDocuments);
-
+            const key = side === 'front' ? 'frontView' : 'backView';
+            setDocuments((prev) => ({...prev, [key]: uploaded.publicUrl}));
             setCollectedData((prev) => ({
                 ...prev,
-                vehicleRegistrationDoc: {
-                    ...(prev.vehicleRegistrationDoc || {}),
-                    frontView: nextDocuments.frontView,
-                    backView: nextDocuments.backView,
-                },
+                vehicleRegistrationDoc: {...prev.vehicleRegistrationDoc, [key]: uploaded.publicUrl},
             }));
         } catch (uploadError) {
             setError(uploadError?.message || 'Failed to save document photo. Please try again.');

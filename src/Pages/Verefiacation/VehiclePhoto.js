@@ -9,7 +9,6 @@ import {UploadDocuments} from '../../components/ui/upload';
 
 // SERVICE
 import {uploadImageToStorage} from '../../components/service/service';
-import {requestPhotoPermission} from '../../components/service/photoPermissions';
 import {supabase} from '../../components/service/supabase';
 // ------------------------------------------------------------------------
 
@@ -22,10 +21,10 @@ const getFileExtension = (uri = '') => {
 };
 
 export default function VehiclePhoto({collectedData, setCollectedData, validationErrors}) {
-    const [photos, setPhotos] = React.useState({
-        leftSide: collectedData.vehiclePhoto?.leftSide || null,
-        rightSide: collectedData.vehiclePhoto?.rightSide || null,
-    });
+    const [photos, setPhotos] = React.useState(() => ({
+        leftSide: collectedData.vehiclePhoto?.leftSide ?? null,
+        rightSide: collectedData.vehiclePhoto?.rightSide ?? null,
+    }));
     const [uploading, setUploading] = React.useState({
         left: false,
         right: false,
@@ -37,14 +36,8 @@ export default function VehiclePhoto({collectedData, setCollectedData, validatio
         setUploading((prev) => ({...prev, [side]: true}));
 
         try {
-            const hasPermission = await requestPhotoPermission('library');
-            if (!hasPermission) {
-                setError('Gallery permission is required to upload vehicle photos.');
-                return;
-            }
-
             const pickerResult = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                mediaTypes: ['images'],
                 allowsEditing: false,
                 quality: 0.9,
             });
@@ -67,20 +60,12 @@ export default function VehiclePhoto({collectedData, setCollectedData, validatio
                 contentType: asset.mimeType || `image/${extension}`,
             });
 
-            const nextPhotos = {
-                ...photos,
-                [side === 'left' ? 'leftSide' : 'rightSide']: uploaded.publicUrl,
-            };
-            setPhotos(nextPhotos);
-
-            setCollectedData({
-                ...collectedData,
-                vehiclePhoto: {
-                    ...(collectedData.vehiclePhoto || {}),
-                    leftSide: nextPhotos.leftSide,
-                    rightSide: nextPhotos.rightSide,
-                },
-            });
+            const key = side === 'left' ? 'leftSide' : 'rightSide';
+            setPhotos((prev) => ({...prev, [key]: uploaded.publicUrl}));
+            setCollectedData((prev) => ({
+                ...prev,
+                vehiclePhoto: {...prev.vehiclePhoto, [key]: uploaded.publicUrl},
+            }));
         } catch (uploadError) {
             setError(uploadError?.message || 'Failed to upload image. Please try again.');
         } finally {

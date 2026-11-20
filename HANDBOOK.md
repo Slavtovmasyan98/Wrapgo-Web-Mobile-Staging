@@ -38,25 +38,25 @@ The live Supabase project was not inspected. Whether Row Level Security is enabl
 Work tracker
 There are 34 tasks across four stages: 1 merge, 7 backend-only, 21 in the first app release, and 5 in the coordinated switch. Rows are in the order to do them.
 ID	Task	Area	Phase	Status
-M1	Merge the three fix branches and settle the Android application ID	Repository	Start	Not started
+M1	Merge the three fix branches and settle the Android application ID	Repository	Start	Completed
 C2	Enable Row Level Security with owner-only policies	Database	1	Not started
 C3a	Restrict storage writes to the owner's folder	Storage	1	Not started
 M19	Move the hardcoded deletion test code to a secret	Edge Function	1	Not started
 C8	Deploy the rewritten account deletion function	Edge Function	1	Not started
-M8	Add claim_vehicle and stop exposing vehicle rows	Database	1	Not started
+M8	Add claim_vehicle and stop exposing vehicle rows	Database	1	Completed (M7 depends on it)
 M23	Pull the live schema into versioned migrations	Database	1	Not started
-C1a	Deploy the send_service_visit function and table	Edge Function	1	Not started
-C4	Start tracking only when signed in, stop on logout, stamp the owner	App	2A	Not started
-C7	Lock the location queue so points are not overwritten	App	2A	Not started
-C6	Drop mock, inaccurate and impossible GPS points	App	2A	Not started
-M11	Fix the week rollover when a week is skipped	App	2A	Not started
-M4	Reduce GPS frequency and throttle uploads	App	2A	Not started
-M2	Use the Supabase session as the only login state	App	2B	Not started
-M3	Show the location gate after sign-in, with no automatic prompt	App	2B	Not started
-M9	Fix sign-up, password reset and the blank back button	App	2B	Not started
-M5	Fix the verification step numbers	App	2C	Not started
-M6	Let a half-registered driver resume verification	App	2C	Not started
-M7	Validate the invite code and stop resetting stats	App	2C	Not started
+C1a	Deploy the send_service_visit function and table	Edge Function	1	Completed (via M6)
+C4	Start tracking only when signed in, stop on logout, stamp the owner	App	2A	Completed
+C7	Lock the location queue so points are not overwritten	App	2A	Completed
+C6	Drop mock, inaccurate and impossible GPS points	App	2A	Completed
+M11	Fix the week rollover when a week is skipped	App	2A	Completed
+M4	Reduce GPS frequency and throttle uploads	App	2A	Completed
+M2	Use the Supabase session as the only login state	App	2B	Completed
+M3	Show the location gate after sign-in, with no automatic prompt	App	2B	Completed
+M9	Fix sign-up, password reset and the blank back button	App	2B	Completed
+M5	Fix the verification step numbers	App	2C	Completed
+M6	Let a half-registered driver resume verification	App	2C	Completed
+M7	Validate the invite code and stop resetting stats	App	2C	Completed
 M16	Fix the selfie permission loop and add recovery	App	2C	Not started
 M17	Keep document upload state and drop the extra permission	App	2C	Not started
 M15	Block double submits on every button	App	2C	Not started

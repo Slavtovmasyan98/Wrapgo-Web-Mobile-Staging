@@ -166,10 +166,6 @@ export default function Profile ({setLocalPage}) {
 
     const handleChooseFromLibrary = React.useCallback(async () => {
         try {
-            if (!await requestPhotoPermission('library')) {
-                return;
-            }
-
             const result = await ImagePicker.launchImageLibraryAsync({
                 mediaTypes: ['images'],
                 allowsEditing: true,
