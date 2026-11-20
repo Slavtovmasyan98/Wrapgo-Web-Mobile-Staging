@@ -21,7 +21,7 @@ export default function ContentPage({onLogout, onAccountDeleted}) {
     return (
         <View style={styles.screen}>
             <View style={styles.body}>
-                {localPage === "home" && <Home email="user@example.com" setLocalPage={setLocalPage} onSessionExpired={onLogout} />}
+                {localPage === "home" && <Home setLocalPage={setLocalPage} onSessionExpired={onLogout} />}
                 {localPage === "profile" && <Profile setLocalPage={setLocalPage}/>}
                 {localPage === "settings" && (
                     <SettingsContent

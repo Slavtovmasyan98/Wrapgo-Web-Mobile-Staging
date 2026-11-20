@@ -159,7 +159,7 @@ const buildContractTaskProgress = (campaign) => {
     };
 };
 
-export default function Home({email, setLocalPage, onSessionExpired}) {
+export default function Home({setLocalPage, onSessionExpired}) {
     const [showHowItWorks, setShowHowItWorks] = React.useState(false);
     const [loading, setLoading] = React.useState(true);
     const [loadError, setLoadError] = React.useState(null);
