@@ -32,7 +32,7 @@ import Success from '../../components/screens/Success';
 // ------------------------------------------------------------------------
 
 const STORAGE_BUCKET = 'documents';
-const STEP = {INFO: 0, OWNERSHIP: 1, VEHICLE: 2, DOCUMENTS: 3, SELFIE: 4, DONE: 5};
+const STEP = {INFO: 0, OWNERSHIP: 1, VEHICLE: 2, DOCUMENTS: 3, SELFIE: 4, DONE: 5, CONFIRM_EMAIL: 6};
 
 export default function VereficationContent({setPage, signUpInfo}) {
     const [currentScreen, setCurrentScreen] = React.useState(STEP.INFO);
@@ -193,7 +193,12 @@ export default function VereficationContent({setPage, signUpInfo}) {
                 await finalizeDriverRegistration(authUser.id, finalData);
                 await updateVehicleData(finalData.otp, finalData);
 
-                setPage('content');
+                // Check if email needs confirmation
+                if (authUser.email_confirmed_at === null) {
+                    setCurrentScreen(STEP.CONFIRM_EMAIL);
+                } else {
+                    setPage('content');
+                }
             } catch (err) {
                 console.log(err);
                 setSelfieError(err?.message || 'Failed to complete registration. Please try again.');
@@ -201,6 +206,11 @@ export default function VereficationContent({setPage, signUpInfo}) {
                 setSelfieUploading(false);
                 isSubmittingRef.current = false;
             }
+            return;
+        }
+
+        if (currentScreen === STEP.CONFIRM_EMAIL) {
+            setPage('content');
         }
     };
 
@@ -299,11 +309,21 @@ export default function VereficationContent({setPage, signUpInfo}) {
                     {selfieError ? <Text style={styles.selfieNotice}>{selfieError}</Text> : null}
                 </>
             )}
+
+            {currentScreen === STEP.CONFIRM_EMAIL && (
+                <>
+                    <Success
+                        title="Email Confirmation"
+                        description="Please check your email and confirm your address before continuing."
+                    />
+                    {selfieError ? <Text style={styles.selfieNotice}>{selfieError}</Text> : null}
+                </>
+            )}
             </View>
 
             <View style={styles.footer}>
                 <Button_
-                    title={selfieUploading ? (currentScreen === STEP.DONE ? 'Finishing...' : 'Uploading...') : currentScreen === STEP.DONE ? 'Go to Home' : 'Continue'}
+                    title={selfieUploading ? (currentScreen === STEP.DONE || currentScreen === STEP.CONFIRM_EMAIL ? 'Finishing...' : 'Uploading...') : currentScreen === STEP.DONE || currentScreen === STEP.CONFIRM_EMAIL ? 'Go to Home' : 'Continue'}
                     onPress={handleContinue}
                     disabled={selfieUploading}
                 />

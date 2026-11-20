@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import {colors, typography} from "../../styles/theme";
 import {Camera} from "../Icons";
+import {supabase} from "../service/supabase";
 
 // COMPONENTS
 import {Button_} from "../ui/buttons";
@@ -89,7 +90,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
     const [rightSidePhoto, setRightSidePhoto] = React.useState(null);
     const [isUploading, setIsUploading] = React.useState(false);
     const [isServiceVisitRegistered, setIsServiceVisitRegistered] = React.useState(false);
-    const [driverContext, setDriverContext] = React.useState({email: null, inviteCode: null, contractId: null});
+    const [driverContext, setDriverContext] = React.useState({email: null, userId: null, inviteCode: null, contractId: null});
 
     const normalizedStatus = React.useMemo(() => normalizeStatus(status), [status]);
     const effectiveContractId = contractId ?? driverContext.contractId ?? null;
@@ -106,6 +107,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
     React.useEffect(() => {
         const loadDriverContext = async () => {
             try {
+                const {data: {user}} = await supabase.auth.getUser();
                 const userDataString = await AsyncStorage.getItem('userData');
 
                 if (!userDataString) {
@@ -115,6 +117,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
                 const userData = JSON.parse(userDataString);
                 setDriverContext({
                     email: userData?.email || null,
+                    userId: user?.id || null,
                     inviteCode: userData?.carid || null,
                     contractId: userData?.contractid ?? null,
                 });
@@ -164,8 +167,8 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             return;
         }
 
-        if (!driverContext.inviteCode) {
-            Alert.alert('Missing fleet code', 'Please set Fleet Code in Settings before uploading wrap photos.');
+        if (!driverContext.userId) {
+            Alert.alert('User not authenticated', 'Please sign in to upload wrap photos.');
             return;
         }
 
@@ -188,7 +191,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             }
 
             const timestamp = Date.now();
-            const storagePath = `vehicle-documents/${driverContext.inviteCode}/wrap-${side}-${timestamp}.jpg`;
+            const storagePath = `vehicle-documents/${driverContext.userId}/wrap-${side}-${timestamp}.jpg`;
 
             const uploadResult = await uploadImageToStorage({
                 uri: cameraResult.assets[0].uri,

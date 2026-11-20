@@ -334,30 +334,18 @@ export async function finalizeDriverRegistration(userId, payload) {
         throw existingError;
     }
 
-    const row = {
+    const profile = {
         name: payload.fullName,
         email: payload.email,
         phone: payload.phoneNumber,
         dateofbirsday: payload.birthDate,
-        contractid: null,
-        totaldistance: 0,
-        lat: null,
-        lan: null,
-        kmtoday: 0,
-        status: 'In Progress',
         carid: payload.otp,
-        fleet: null,
-        zonehourse: 0,
-        current_week_distance: 0,
-        current_week_hourse: 0,
-        wrapped: false,
         selfie: payload.selfie || null,
-        weeklyStat: DEFAULT_WEEKLY_STAT,
-        score: DEFAULT_SCORE,
+        status: 'In Progress',
     };
 
     if (existing) {
-        const {data, error} = await supabase.from('drivers').update(row).eq('userid', userId);
+        const {data, error} = await supabase.from('drivers').update(profile).eq('userid', userId);
         if (error) {
             throw error;
         }
@@ -365,7 +353,22 @@ export async function finalizeDriverRegistration(userId, payload) {
         return data;
     }
 
-    const {data, error} = await supabase.from('drivers').insert([{userid: userId, ...row}]);
+    const DEFAULT_STATS = {
+        contractid: null,
+        totaldistance: 0,
+        lat: null,
+        lan: null,
+        kmtoday: 0,
+        fleet: null,
+        zonehourse: 0,
+        current_week_distance: 0,
+        current_week_hourse: 0,
+        wrapped: false,
+        weeklyStat: DEFAULT_WEEKLY_STAT,
+        score: DEFAULT_SCORE,
+    };
+
+    const {data, error} = await supabase.from('drivers').insert([{userid: userId, ...profile, ...DEFAULT_STATS}]);
     if (error) {
         throw error;
     }

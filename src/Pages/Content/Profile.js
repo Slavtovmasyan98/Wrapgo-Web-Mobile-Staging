@@ -4,6 +4,7 @@ import {colors, radius, spacing, typography} from '../../styles/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from 'expo-image-picker';
+import {supabase} from '../../components/service/supabase';
 // COMPONENT
 import { TopControl } from '../../components/ui/topControl';
 import { ProfileInfoBlock } from '../../components/ui/profileInfoBlock';
@@ -128,18 +129,19 @@ export default function Profile ({setLocalPage}) {
     }, []);
 
     const updateSelfie = React.useCallback(async (uri) => {
-        if (!userData?.email) {
-            throw new Error('User email not found');
-        }
-
         setIsUpdatingPhoto(true);
         try {
+            const {data: {user}} = await supabase.auth.getUser();
+            if (!user) {
+                throw new Error('User not authenticated');
+            }
+
             let selfieUrl = null;
 
             if (uri) {
                 const fileExt = uri.split('.').pop()?.toLowerCase();
                 const supportedExt = fileExt === 'png' ? 'png' : 'jpg';
-                const storagePath = `vehicle-documents/${userData.email}/Selfie-${Date.now()}.${supportedExt}`;
+                const storagePath = `vehicle-documents/${user.id}/Selfie-${Date.now()}.${supportedExt}`;
                 const uploadResult = await uploadImageToStorage({
                     uri,
                     storagePath,
