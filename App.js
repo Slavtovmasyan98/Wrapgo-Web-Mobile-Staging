@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { supabase } from './src/components/service/supabase';
 import { useRecovering } from './src/components/service/authFlow';
+import { DriverProvider } from './src/state/DriverContext';
 import Content from './src/Pages/Content';
 import LocationPermissionGate from './src/components/screens/LocationPermissionGate';
 import {
@@ -178,9 +179,13 @@ function AppContent() {
 
   return (
     <View style={styles.screen}>
-      <Content
-        isLogined={isLogined}
-      />
+      {isLogined && session?.user?.id ? (
+        <DriverProvider userId={session.user.id}>
+          <Content isLogined={isLogined} />
+        </DriverProvider>
+      ) : (
+        <Content isLogined={isLogined} />
+      )}
       <StatusBar style="light" />
     </View>
   );
