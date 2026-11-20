@@ -39,17 +39,6 @@ const normalizeWeeklyStat = (weeklyStat) => {
     };
 };
 
-const sumWeeklyStatValues = (items) => {
-    if (!Array.isArray(items)) {
-        return 0;
-    }
-
-    return items.reduce((total, item) => {
-        const numericValue = Number(item?.value);
-        return total + (Number.isFinite(numericValue) ? numericValue : 0);
-    }, 0);
-};
-
 export default function Profile ({setLocalPage}) {
     const [userData, setUserData] = React.useState(null);
     const [statsStartDate, setStatsStartDate] = React.useState(null);
@@ -98,21 +87,8 @@ export default function Profile ({setLocalPage}) {
         return Math.max(1, diffInDays);
     }, [statsStartDate, userData?.created_at]);
 
-    const weeklyDistanceTotal = React.useMemo(
-        () => sumWeeklyStatValues(weeklyStat.distance),
-        [weeklyStat.distance]
-    );
-    const weeklyHoursTotal = React.useMemo(
-        () => sumWeeklyStatValues(weeklyStat.hours),
-        [weeklyStat.hours]
-    );
-
-    const totalDistance = weeklyDistanceTotal > 0
-        ? weeklyDistanceTotal
-        : (Number(userData?.totaldistance) || 0);
-    const totalZoneHours = weeklyHoursTotal > 0
-        ? weeklyHoursTotal
-        : (Number(userData?.zonehourse) || 0);
+    const totalDistance = Number(userData?.totaldistance) || 0;
+    const totalZoneHours = Number(userData?.zonehourse) || 0;
 
     const avgDistancePerDay = (totalDistance / daysSinceRegistration).toFixed(1);
     const avgZoneHoursPerDay = (totalZoneHours / daysSinceRegistration).toFixed(1);
@@ -122,6 +98,13 @@ export default function Profile ({setLocalPage}) {
     const activity = userData?.score?.activity || 0;
 
     const score = Math.round((safety + acceptance + activity) / 3);
+
+    const getTimeGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good Morning';
+        if (hour < 18) return 'Good Afternoon';
+        return 'Good Evening';
+    };
 
     const persistUserData = React.useCallback(async (nextUserData) => {
         setUserData(nextUserData);
@@ -252,7 +235,7 @@ export default function Profile ({setLocalPage}) {
                             </Pressable>
                         </View>
                         <View style={styles.headerText}>
-                            <Text style={styles.text}>Evening {userData?.name}</Text>
+                            <Text style={styles.text}>{getTimeGreeting()} {userData?.name}</Text>
                             <View style={{display: "flex", flexDirection: "row", alignItems: "center", gap: 5}}>
                                 <Feather name="star" size={14} color={colors.accent} style={{marginRight: 5, marginTop: 5}} />
                                 <Text style={styles.text}>{score}%</Text>
