@@ -9,7 +9,7 @@ export const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-export const TEST_ACCOUNT_DELETION_CODE = '123456';
+const testCode = Deno.env.get('ACCOUNT_DELETION_TEST_CODE');
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -29,8 +29,7 @@ const isTestAccountEmail = (value: unknown, testAccountEmail: string | undefined
 };
 
 const isValidTestCode = (body: Record<string, unknown>, testAccountEmail: string | undefined) =>
-  isTestAccountEmail(body.email, testAccountEmail) &&
-  body.test_code === TEST_ACCOUNT_DELETION_CODE;
+  Boolean(testCode) && isTestAccountEmail(body.email, testAccountEmail) && body.test_code === testCode;
 
 const findTestAccount = async (admin: AdminClient, email: string) => {
   for (let page = 1; ; page += 1) {
