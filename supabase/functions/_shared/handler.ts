@@ -117,23 +117,24 @@ export const handleDeleteAccount = async (
       const testAccountResponse = await handleTestAccountAction(body, admin, testAccountEmail);
       if (testAccountResponse) return testAccountResponse;
     }
-  } else {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: 'invalid_request' }, 400);
-    }
-    if (!isRecord(body)) return json({ error: 'invalid_request' }, 400);
 
-    const testAccountResponse = await handleTestAccountAction(body, admin, testAccountEmail);
-    if (testAccountResponse) return testAccountResponse;
-    return json({ error: 'unauthorized' }, 401);
+    const { data, error } = await admin.auth.getUser(token);
+    const user = data?.user;
+    if (error || !user?.id) return json({ error: 'unauthorized' }, 401);
+
+    return deleteUser(admin, user);
   }
 
-  const { data, error } = await admin.auth.getUser(token);
-  const user = data?.user;
-  if (error || !user?.id) return json({ error: 'unauthorized' }, 401);
+  // Unauthenticated requests must provide action, email, test_code, and confirm in body
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'invalid_request' }, 400);
+  }
+  if (!isRecord(body)) return json({ error: 'invalid_request' }, 400);
 
-  return deleteUser(admin, user);
+  const testAccountResponse = await handleTestAccountAction(body, admin, testAccountEmail);
+  if (testAccountResponse) return testAccountResponse;
+  return json({ error: 'unauthorized' }, 401);
 };
