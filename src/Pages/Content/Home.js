@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from "../../components/service/supabase";
 import {Feather} from '@expo/vector-icons';
 import {colors} from '../../styles/theme';
+import {contractEnd} from '../../utils/campaign';
+import {normalizeWeeklyStat} from '../../utils/weeklyStat';
 
 // COMPONENTS
 import {Week} from '../../components/ui/Week';
@@ -26,29 +28,6 @@ import {getUserDataById, getTasks, getCampaignById, getSignedContracts} from '..
 // ----------------------------------------------------------
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
-
-const normalizeWeeklyStat = (weeklyStat) => {
-    if (!weeklyStat) {
-        return {distance: [], hours: []};
-    }
-
-    if (typeof weeklyStat === 'string') {
-        try {
-            const parsed = JSON.parse(weeklyStat);
-            return {
-                distance: Array.isArray(parsed?.distance) ? parsed.distance : [],
-                hours: Array.isArray(parsed?.hours) ? parsed.hours : [],
-            };
-        } catch {
-            return {distance: [], hours: []};
-        }
-    }
-
-    return {
-        distance: Array.isArray(weeklyStat?.distance) ? weeklyStat.distance : [],
-        hours: Array.isArray(weeklyStat?.hours) ? weeklyStat.hours : [],
-    };
-};
 
 const formatTaskMetric = (value, fieldName) => {
     const numericValue = Number(value) || 0;
@@ -79,38 +58,6 @@ const parseCampaignDuration = (duration) => {
     };
 };
 
-const addDurationToDate = (startDate, duration) => {
-    const parsedDuration = parseCampaignDuration(duration);
-
-    if (!parsedDuration || !Number.isFinite(parsedDuration.amount) || parsedDuration.amount <= 0) {
-        return null;
-    }
-
-    const endDate = new Date(startDate);
-
-    if (parsedDuration.unit === 'd') {
-        endDate.setUTCDate(endDate.getUTCDate() + parsedDuration.amount);
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'w') {
-        endDate.setUTCDate(endDate.getUTCDate() + parsedDuration.amount * 7);
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'm') {
-        endDate.setUTCMonth(endDate.getUTCMonth() + parsedDuration.amount);
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'y') {
-        endDate.setUTCFullYear(endDate.getUTCFullYear() + parsedDuration.amount);
-        return endDate;
-    }
-
-    return null;
-};
-
 const formatDateLabel = (dateValue) => {
     if (!(dateValue instanceof Date) || Number.isNaN(dateValue.getTime())) {
         return '-';
@@ -134,7 +81,7 @@ const buildContractTaskProgress = (campaign) => {
         };
     }
 
-    const endDate = addDurationToDate(createdAtDate, campaign?.duration);
+    const endDate = contractEnd(createdAtDate, campaign?.duration);
 
     if (!endDate || Number.isNaN(endDate.getTime())) {
         return {

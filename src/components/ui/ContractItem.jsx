@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import {colors, typography} from "../../styles/theme";
 import {Camera} from "../Icons";
 import {supabase} from "../service/supabase";
+import {contractEnd} from "../../utils/campaign";
 
 // COMPONENTS
 import {Button_} from "../ui/buttons";
@@ -17,52 +18,6 @@ import {requestPhotoPermission} from "../service/photoPermissions";
 // --------------------------------------------------------------
 
 const normalizeStatus = (value) => String(value || '').trim().toLowerCase();
-
-const parseCampaignDuration = (duration) => {
-    const durationText = String(duration || '').trim().toLowerCase();
-    const match = durationText.match(/^(\d+)\s*([dwmy])$/i);
-
-    if (!match) {
-        return null;
-    }
-
-    return {
-        amount: Number(match[1]),
-        unit: match[2].toLowerCase(),
-    };
-};
-
-const addDurationToDate = (startDate, duration) => {
-    const parsedDuration = parseCampaignDuration(duration);
-
-    if (!parsedDuration || !Number.isFinite(parsedDuration.amount) || parsedDuration.amount <= 0) {
-        return null;
-    }
-
-    const endDate = new Date(startDate);
-
-    if (parsedDuration.unit === 'd') {
-        endDate.setDate(endDate.getDate() + parsedDuration.amount);
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'w') {
-        endDate.setDate(endDate.getDate() + (parsedDuration.amount * 7));
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'm') {
-        endDate.setMonth(endDate.getMonth() + parsedDuration.amount);
-        return endDate;
-    }
-
-    if (parsedDuration.unit === 'y') {
-        endDate.setFullYear(endDate.getFullYear() + parsedDuration.amount);
-        return endDate;
-    }
-
-    return null;
-};
 
 const formatDateTimeLabel = (value) => {
     if (!value) {
@@ -101,7 +56,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             return null;
         }
 
-        return addDurationToDate(new Date(data.created_at), data.duration);
+        return contractEnd(new Date(data.created_at), data.duration);
     }, [data?.created_at, data?.duration]);
 
     React.useEffect(() => {

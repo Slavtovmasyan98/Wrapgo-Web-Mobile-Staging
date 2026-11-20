@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from 'expo-image-picker';
 import {supabase} from '../../components/service/supabase';
+import {normalizeWeeklyStat} from '../../utils/weeklyStat';
 // COMPONENT
 import { TopControl } from '../../components/ui/topControl';
 import { ProfileInfoBlock } from '../../components/ui/profileInfoBlock';
@@ -15,29 +16,6 @@ import { ProfilePhotoSheet } from '../../components/ui/ProfilePhotoSheet';
 import { getSignedContracts, uploadImageToStorage, updateDriverSelfie } from '../../components/service/service';
 import {requestPhotoPermission} from '../../components/service/photoPermissions';
 // ----------------------------------------------------------
-
-const normalizeWeeklyStat = (weeklyStat) => {
-    if (!weeklyStat) {
-        return {distance: [], hours: []};
-    }
-
-    if (typeof weeklyStat === 'string') {
-        try {
-            const parsed = JSON.parse(weeklyStat);
-            return {
-                distance: Array.isArray(parsed?.distance) ? parsed.distance : [],
-                hours: Array.isArray(parsed?.hours) ? parsed.hours : [],
-            };
-        } catch {
-            return {distance: [], hours: []};
-        }
-    }
-
-    return {
-        distance: Array.isArray(weeklyStat?.distance) ? weeklyStat.distance : [],
-        hours: Array.isArray(weeklyStat?.hours) ? weeklyStat.hours : [],
-    };
-};
 
 export default function Profile ({setLocalPage}) {
     const [userData, setUserData] = React.useState(null);
