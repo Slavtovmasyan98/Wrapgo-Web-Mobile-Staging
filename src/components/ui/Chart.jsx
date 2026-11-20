@@ -5,23 +5,13 @@ import { colors, radius, spacing, typography } from "../../styles/theme";
 export const Chart = ({ data }) => {
   const [activeIndex, setActiveIndex] = React.useState(null);
 
-  const fallbackData = React.useMemo(
-    () => [
-      { lable: "Week 1", value: 42, data: "42km" },
-      { lable: "Week 2", value: 58, data: "58km" },
-      { lable: "Week 3", value: 78, data: "78km" },
-      { lable: "Week 4", value: 50, data: "50km" },
-    ],
-    []
-  );
+  const hasData = Array.isArray(data) && data.length > 0;
 
-  const sourceData = Array.isArray(data) && data.length > 0 ? data : fallbackData;
-
-  const chartData = sourceData.map((item, index) => ({
+  const chartData = hasData ? data.map((item, index) => ({
     label: item?.label || item?.lable || `Week ${index + 1}`,
     value: Number(item?.value) || 0,
     displayData: item?.data,
-  }));
+  })) : [];
 
   React.useEffect(() => {
     if (activeIndex !== null && activeIndex >= chartData.length) {
@@ -47,10 +37,10 @@ export const Chart = ({ data }) => {
 
   const formatActiveValue = (value) => {
     if (value >= 1000) {
-      return `$${Math.round(value / 1000)}k`;
+      return `${Math.round(value / 1000)}k km`;
     }
 
-    return `$${Math.round(value)}k`;
+    return `${Math.round(value)} km`;
   };
 
   const getActiveDisplayValue = (item) => {
@@ -63,36 +53,42 @@ export const Chart = ({ data }) => {
 
   return (
     <View style={styles.card}>
-      <View style={styles.chartRow}>
-        {chartData.map((item, index) => {
-          const isActive = index === activeIndex;
-          const barHeight = getBarHeight(item.value);
+      {hasData ? (
+        <View style={styles.chartRow}>
+          {chartData.map((item, index) => {
+            const isActive = index === activeIndex;
+            const barHeight = getBarHeight(item.value);
 
-          return (
-            <View key={`${item.label}-${index}`} style={styles.barColumn}>
-              {isActive && (
-                <View style={styles.activeValueWrap}>
-                  <View style={styles.activeValueBubble}>
-                    <Text style={styles.activeValueText}>{getActiveDisplayValue(item)}</Text>
+            return (
+              <View key={`${item.label}-${index}`} style={styles.barColumn}>
+                {isActive && (
+                  <View style={styles.activeValueWrap}>
+                    <View style={styles.activeValueBubble}>
+                      <Text style={styles.activeValueText}>{getActiveDisplayValue(item)}</Text>
+                    </View>
+                    <View style={styles.activeBubbleArrow} />
                   </View>
-                  <View style={styles.activeBubbleArrow} />
-                </View>
-              )}
+                )}
 
-              <Pressable onPress={() => setActiveIndex(index)} style={styles.pressArea}>
-                <View style={styles.barShell}>
-                  <View style={[styles.barTrack, { height: barHeight }, isActive && styles.barTrackActive]}> 
-                    <View style={[styles.barFill, isActive && styles.barFillActive]} />
+                <Pressable onPress={() => setActiveIndex(index)} style={styles.pressArea}>
+                  <View style={styles.barShell}>
+                    <View style={[styles.barTrack, { height: barHeight }, isActive && styles.barTrackActive]}> 
+                      <View style={[styles.barFill, isActive && styles.barFillActive]} />
+                    </View>
+                    <View style={[styles.barDot, isActive && styles.barDotActive]} />
                   </View>
-                  <View style={[styles.barDot, isActive && styles.barDotActive]} />
-                </View>
-              </Pressable>
+                </Pressable>
 
-              <Text style={[styles.weekLabel, isActive && styles.weekLabelActive]}>{item.label}</Text>
-            </View>
-          );
-        })}
-      </View>
+                <Text style={[styles.weekLabel, isActive && styles.weekLabelActive]}>{item.label}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : (
+        <View style={styles.noDataContainer}>
+          <Text style={styles.noDataText}>No data yet</Text>
+        </View>
+      )}
 
       <View style={styles.bottomLine} />
     </View>
@@ -115,6 +111,16 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     justifyContent: "space-between",
     minHeight: 218,
+  },
+  noDataContainer: {
+    minHeight: 218,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  noDataText: {
+    fontSize: typography.sizeLg,
+    fontFamily: typography.familyRegular,
+    color: colors.textSecondary,
   },
   barColumn: {
     width: "23%",
