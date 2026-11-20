@@ -428,15 +428,18 @@ export async function saveDriverData(userId, fullName, email) {
 }
 
 // Get Vehicle data by OTP
-export async function getVehicleDataByOTP(otp) {
-    const {data, error} = await supabase
-        .from('vehicles')
-        .select('*')
-        .eq('invite_code', otp)
-        .single();
-    if (error) {
-        throw error;
-    }
+export async function getVehicleDataByOTP(code) {
+    const {data, error} = await supabase.rpc('lookup_vehicle', {code});
+    if (error) throw error;
+    if (!data?.length) throw new Error('Invite code not found or already used.');
+    return data[0];
+}
+
+export async function getMyVehicle() {
+    const {data: {user}} = await supabase.auth.getUser();
+    const {data, error} = await supabase.from('vehicles')
+        .select('mark, model, year, plate, invite_code').eq('signeddriveremail', user.email).maybeSingle();
+    if (error) throw error;
     return data;
 }
 

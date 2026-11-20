@@ -40,6 +40,7 @@ export default function DriverInfo({collectedData, setCollectedData, validationE
                     error={validationErrors.email}
                     errorText={validationErrors.email}
                     type="email-address"
+                    readOnly={true}
                 />
                 <Input_
                     label="Phone Number"

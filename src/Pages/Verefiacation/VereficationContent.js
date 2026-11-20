@@ -112,6 +112,9 @@ export default function VereficationContent({setPage, signUpInfo}) {
             if (!collectedData.ownVehicle && !collectedData.otherVehicle) {
                 nextErrors.vehicleType = 'Select at least one option';
             }
+            if (collectedData.otherVehicle && !collectedData.vehicleMake) {
+                nextErrors.vehicleType = 'Enter a valid invite code';
+            }
         }
 
         if (currentScreen === STEP.DOCUMENTS) {
@@ -192,6 +195,10 @@ export default function VereficationContent({setPage, signUpInfo}) {
 
                 await finalizeDriverRegistration(authUser.id, finalData);
                 await updateVehicleData(finalData.otp, finalData);
+
+                // Claim the vehicle to mark it as used
+                const {data: claimed, error: claimError} = await supabase.rpc('claim_vehicle', {code: finalData.otp});
+                if (claimError || !claimed?.length) throw new Error('This vehicle is no longer available.');
 
                 // Check if email needs confirmation
                 if (authUser.email_confirmed_at === null) {
