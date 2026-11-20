@@ -69,12 +69,8 @@ function AppContent() {
       }));
 
       let status = await getLocationTrackingPrerequisites();
-      const hasRequestedBefore = await hasRequestedLocationPermissionsBefore();
-      const shouldAutoRequest =
-        !hasRequestedBefore &&
-        (!status.hasForegroundPermission || !status.hasBackgroundPermission);
 
-      if (requestPermissions || shouldAutoRequest) {
+      if (requestPermissions) {
         await requestLocationTrackingPermissions();
         status = await getLocationTrackingPrerequisites();
       }
@@ -146,7 +142,7 @@ function AppContent() {
     return null;
   }
 
-  if (!trackingState.ready) {
+  if (isLogined && !trackingState.ready) {
     return (
       <View style={styles.screen}>
         <LocationPermissionGate

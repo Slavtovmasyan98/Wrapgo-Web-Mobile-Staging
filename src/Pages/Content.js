@@ -38,6 +38,9 @@ export default function Content({isLogined}) {
         if (isLogined) {
             setPage("content");
             setAuthInitialScreen('signup');
+        } else if (page === 'content') {
+            setAuthInitialScreen('signin');
+            setPage('signupandsignin');
         }
     }, [isLogined]);
 

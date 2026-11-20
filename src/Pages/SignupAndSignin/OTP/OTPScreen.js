@@ -3,6 +3,8 @@ import React from 'react';
 import {colors, spacing, typography} from '../../../styles/theme';
 import {Feather} from '@expo/vector-icons';
 import {sendOTP, verifyOTP, changePassword} from '../../../components/service/service';
+import { supabase } from '../../../components/service/supabase';
+import { setRecovering } from '../../../components/service/authFlow';
 // COMPONENTS
 import {TopControl} from '../../../components/ui/topControl';
 import {OTPinput} from '../../../components/ui/OTPinput';
@@ -20,60 +22,84 @@ export default function OTPScreen({setLocalPage, setPage}) {
         input5: '',
         input6: '',
     });
-    const [error, setError] = React.useState({
+    const [codeError, setCodeError] = React.useState({
+        error: false,
+        message: '',
+    });
+    const [passwordError, setPasswordError] = React.useState({
         error: false,
         message: '',
     });
     const [buttonState, setButtonState] = React.useState('getOTP'); // getOTP | verify | reset
 
-    const [phoneError, setPhoneError] = React.useState({
+    const [emailError, setEmailError] = React.useState({
         error: false,
         message: '',
     });
-    const [phone, setPhone] = React.useState('');
+    const [email, setEmail] = React.useState('');
+    const [resendCooldown, setResendCooldown] = React.useState(0);
     const [password, setPassword] = React.useState({
         password: '',
         confirmPassword: '',
     });
 
+    React.useEffect(() => {
+        if (resendCooldown > 0) {
+            const timer = setTimeout(() => setResendCooldown(resendCooldown - 1), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [resendCooldown]);
+
+    const handleResendOTP = async () => {
+        if (resendCooldown > 0 || !email.trim()) return;
+        try {
+            await sendOTP(email);
+            setEmailError({error: false, message: ''});
+            setResendCooldown(60);
+        } catch (error) {
+            setEmailError({error: true, message: error.message});
+        }
+    };
+
     const handleSubmit = () => {
         if (buttonState === 'reset') {
             if (password.password !== password.confirmPassword) {
-                setError({error: true, message: 'Passwords do not match'});
+                setPasswordError({error: true, message: 'Passwords do not match'});
                 return;
             } else if (password.password.length < 8) {
-                setError({error: true, message: 'Password must be at least 8 characters long'});
+                setPasswordError({error: true, message: 'Password must be at least 8 characters long'});
                 return;
             } else {
-                setError({error: false, message: ''});
+                setPasswordError({error: false, message: ''});
             }
-            // Proceed with password reset logic
+
+            setRecovering(true);
             changePassword(password.password)
                 .then(() => {
-                    setError({error: false, message: ''});
-                    setPage('success');
-                    return;
+                    setPasswordError({error: false, message: ''});
+                    setRecovering(false);
                 })
                 .catch((error) => {
-                    setError({error: true, message: 'An error occurred. Please try again.'});
+                    setPasswordError({error: true, message: error?.message || 'Could not change the password.'});
+                    setRecovering(false);
                 });
-
-
+            return;
         }
 
         if (buttonState === 'getOTP') {
-            if (!phone.trim()) {
-                setPhoneError({error: true, message: 'Email is required'});
+            if (!email.trim()) {
+                setEmailError({error: true, message: 'Email is required'});
                 return;
             }
-            // send OTP logic here
-            sendOTP(phone)
+            sendOTP(email)
                 .then(() => {
-                    setPhoneError({error: false, message: ''});
+                    setEmailError({error: false, message: ''});
+                    setCodeError({error: false, message: ''});
                     setButtonState('verify');
+                    setResendCooldown(0);
                 })
                 .catch((error) => {
-                    setPhoneError({error: true, message: error.message});
+                    setEmailError({error: true, message: error.message});
                 });
             return;
         }
@@ -81,48 +107,68 @@ export default function OTPScreen({setLocalPage, setPage}) {
         if (buttonState === 'verify') {
             const otpValue = Object.values(otp).join('');
             if (otpValue.length < 6) {
-                setError({error: true, message: 'Please enter a valid 6-digit OTP'});
+                setCodeError({error: true, message: 'Please enter a valid 6-digit OTP'});
                 return;
             } else {
-                setError({error: false, message: ''});
-                // Proceed with OTP verification logic
-                verifyOTP(phone, otpValue)
-                    .then((isValid) => {
-                        if (isValid) {
-                            setButtonState('reset');
-                        } else {
-                            setError({error: true, message: 'Invalid OTP. Please try again.'});
-                        }
-                    })
-                    .catch((error) => {
-                        setError({error: true, message: 'An error occurred. Please try again.'});
-                    });
-                return;
+                setCodeError({error: false, message: ''});
             }
+
+            setRecovering(true);
+            verifyOTP(email, otpValue)
+                .then((isValid) => {
+                    if (isValid) {
+                        setButtonState('reset');
+                        setOtp({input1: '', input2: '', input3: '', input4: '', input5: '', input6: ''});
+                        setPasswordError({error: false, message: ''});
+                    } else {
+                        setCodeError({error: true, message: 'Invalid OTP. Please try again.'});
+                        setRecovering(false);
+                    }
+                })
+                .catch((error) => {
+                    setCodeError({error: true, message: 'An error occurred. Please try again.'});
+                    setRecovering(false);
+                });
+            return;
         }
     };
 
     return (
         <View style={styles.screen}>
             <View style={{position: "relative", height: 50, marginBottom: 20}}>
-                <TopControl setLocalPage={setLocalPage} title="Verify Code" />
+                <TopControl 
+                    title="Verify Code" 
+                    switchTo="signin"
+                    setLocalPage={async (target) => {
+                        if (buttonState !== 'getOTP') await supabase.auth.signOut();
+                        setRecovering(false);
+                        setLocalPage(target);
+                    }}
+                />
             </View>
             <FormScroll>
                 <Text style={styles.text}>Enter your email address below and we’ll send you a 6-digit OTP code.</Text>
 
                 <Input_ 
-                    value={phone} 
-                    onChangeText={(value) => setPhone(value)} 
+                    value={email} 
+                    onChangeText={(value) => setEmail(value)} 
                     label="Email address"
-                    error={phoneError.error}
-                    errorText={phoneError.message}
+                    error={emailError.error}
+                    errorText={emailError.message}
                     icon={<Feather name="mail" size={20} color={colors.icons} />}
+                    type="email-address"
+                    autoCapitalize="none"
+                    readOnly={buttonState !== 'getOTP'}
                     style={buttonState === 'getOTP' ? {marginBottom: spacing.xl} : {marginBottom: 0}}
                 />
                 {
-                    (buttonState === 'verify' || buttonState === 'reset') && (<OTPinput value={otp} onChangeText={setOtp} error={
-                        error.error ? error.message : null
-                    } />)
+                    (buttonState === 'verify' || buttonState === 'reset') && (
+                        <OTPinput 
+                            value={otp} 
+                            onChangeText={setOtp} 
+                            error={codeError.error ? codeError.message : null}
+                        />
+                    )
                 }
                 {
                     buttonState === 'reset' && (
@@ -131,36 +177,42 @@ export default function OTPScreen({setLocalPage, setPage}) {
                                 value={password.password}
                                 onChangeText={(value) => setPassword({...password, password: value})}
                                 label="New Password"
-                                isPassword = {true}
+                                isPassword={true}
                                 icon={<Feather name="lock" size={20} color={colors.icons} />}
-                                error={error.error}
-                                errorText={error.message}
-
+                                error={passwordError.error}
+                                errorText={passwordError.message}
                             />
                             <Input_ 
                                 value={password.confirmPassword}
                                 onChangeText={(value) => setPassword({...password, confirmPassword: value})}
                                 label="Confirm New Password"
-                                isPassword = {true}
+                                isPassword={true}
                                 icon={<Feather name="lock" size={20} color={colors.icons} />}
                                 style={{marginBottom: spacing.xl}}
-                                error={error.error}
-                                errorText={error.message}
-
+                                error={passwordError.error}
+                                errorText={passwordError.message}
                             />
                         </>
-                        
-                        
                     )
                 }
-                {error.error ? <Text style={styles.error}>{error.message}</Text> : null}
-                <Button_ title={
-                    buttonState === "getOTP" 
-                    ? "Send OTP Code"
-                    : buttonState === "verify" 
-                    ? "Verify OTP"
-                    : "Reset Password"
-                } onPress={handleSubmit} />
+                <Button_ 
+                    title={
+                        buttonState === "getOTP" 
+                        ? "Send OTP Code"
+                        : buttonState === "verify" 
+                        ? "Verify OTP"
+                        : "Reset Password"
+                    } 
+                    onPress={handleSubmit} 
+                />
+                {buttonState === 'verify' && (
+                    <Button_ 
+                        title={resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend OTP"}
+                        onPress={handleResendOTP}
+                        dispable={resendCooldown > 0}
+                        style={{marginTop: spacing.md, backgroundColor: colors.surfaceMuted}}
+                    />
+                )}
             </FormScroll>
         </View>
     );

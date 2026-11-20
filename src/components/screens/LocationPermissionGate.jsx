@@ -27,7 +27,7 @@ const buildGateCopy = (status, errorMessage) => {
     if (!status.hasForegroundPermission) {
         return {
             title: 'Foreground location permission is required',
-            description: 'WrapGo needs foreground location access before it can request continuous background tracking.',
+            description: 'WrapGo collects location data to measure the distance you drive for your advertising contract, even when the app is closed or not in use.',
             details: errorMessage || 'Grant precise location access so the app can start and maintain driver tracking.',
             retryLabel: 'Grant foreground access',
         };
@@ -41,7 +41,7 @@ const buildGateCopy = (status, errorMessage) => {
 
         return {
             title: 'Background location permission is required',
-            description: 'WrapGo needs background location access to keep sending GPS updates while the app is minimized or the screen is locked.',
+            description: 'WrapGo collects location data to measure the distance you drive for your advertising contract, even when the app is closed or not in use.',
             details:
                 errorMessage ||
                 iosScopeHint ||
