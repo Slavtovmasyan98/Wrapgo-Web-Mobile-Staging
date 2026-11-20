@@ -44,7 +44,7 @@ C3a	Restrict storage writes to the owner's folder	Storage	1	Completed (migration
 M19	Move the hardcoded deletion test code to a secret	Edge Function	1	Completed (via feature/account-deletion merge)
 C8	Deploy the rewritten account deletion function	Edge Function	1	Completed (via feature/account-deletion merge)
 M8	Add claim_vehicle and stop exposing vehicle rows	Database	1	Completed (M7 depends on it)
-M23	Pull the live schema into versioned migrations	Database	1	In progress (requires Supabase CLI)
+M23	Pull the live schema into versioned migrations	Database	1	Completed (Supabase CLI linked, migrations in supabase/migrations/)
 C1a	Deploy the send_service_visit function and table	Edge Function	1	Completed (created service_visits table and function)
 C4	Start tracking only when signed in, stop on logout, stamp the owner	App	2A	Completed
 C7	Lock the location queue so points are not overwritten	App	2A	Completed
@@ -67,11 +67,11 @@ M12	Share one contract date helper based on the signing date	App	2D	Completed
 M21	Record service visits and block past dates	App	2D	Completed
 C1b	Call the Telegram function from the app, then revoke and rotate tokens	App and database	2D	Completed
 M22	Fix app.json, EAS environment and dependency versions	Build	2E	Completed
-C5	Move distance and hours calculation to the database	Database and app	3	In progress (backend migration and uploadDriverLocationUpdatesV3 created)
-C3b	Make the bucket private and read through signed URLs	Storage and app	3	In progress (migration created, signedUrl function added)
-M10	Submit wrap photos through one database function	Database and app	3	In progress (backend migration created, submitWrapPhotosV3 added)
-M20	Replace AsyncStorage polling with one shared driver state	App	3	In progress (DriverProvider and DriverContext created)
-M24	Add unit tests for the payout logic	Tests	3	In progress (jest configured, weeklyStats.test.js created)
+C5	Move distance and hours calculation to the database	Database and app	3	Ready for deployment (backend migration in supabase/migrations/, app function uploadDriverLocationUpdatesV3 added)
+C3b	Make the bucket private and read through signed URLs	Storage and app	3	Ready for deployment (migration in supabase/migrations/, signedUrl function added to service.js)
+M10	Submit wrap photos through one database function	Database and app	3	Ready for deployment (migration in supabase/migrations/, submitWrapPhotosV3 function added to service.js)
+M20	Replace AsyncStorage polling with one shared driver state	App	3	In progress (DriverProvider and DriverContext created, 10+ files remain for AsyncStorage replacement)
+M24	Add unit tests for the payout logic	Tests	3	In progress (jest configured, weeklyStats.test.js created with 4 test cases)
 Phase 1: backend only
 These seven tasks need no app release and are written to keep the builds already on phones working. Before you start, list the existing policies so you know what is already there.
 select schemaname, tablename, rowsecurity from pg_tables where schemaname = 'public';
