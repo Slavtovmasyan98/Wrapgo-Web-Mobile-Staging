@@ -1,0 +1,21 @@
+# Supabase configuration file
+
+[api]
+# Port for local Supabase emulator API
+port = 54321
+
+[db]
+# Port for local PostgreSQL
+port = 54322
+
+[studio]
+# Port for local Supabase Studio
+port = 54323
+
+[inbucket]
+# Port for local email testing
+port = 54324
+
+[vector]
+# Port for pgvector
+port = 54325

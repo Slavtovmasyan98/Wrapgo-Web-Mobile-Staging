@@ -1,7 +1,6 @@
 import {View, Text, StyleSheet, ActivityIndicator} from 'react-native';
 import React from 'react';
 import {colors, spacing, typography} from '../../styles/theme';
-import {Feather} from '@expo/vector-icons';
 
 // COMPONENTS
 import {ProgressBar} from '../../components/ui/ProgressBar';

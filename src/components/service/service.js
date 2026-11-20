@@ -828,6 +828,16 @@ export async function uploadDriverLocationUpdates(locationUpdates) {
     return {uploaded: 1};
 }
 
+// Phase 3: C5 replacement - simplified upload using ingest_location_batch
+// This replaces the complex implementation above when backend supports it.
+// To activate: set USE_INGEST_LOCATION_BATCH = true
+export async function uploadDriverLocationUpdatesV3(locationUpdates) {
+  if (!Array.isArray(locationUpdates) || locationUpdates.length === 0) return {uploaded: 0};
+  const {error} = await supabase.rpc('ingest_location_batch', {points: locationUpdates});
+  if (error) throw error;
+  return {uploaded: locationUpdates.length};
+}
+
 // Get Tasks
 // const { data, error } = await supabase
 //     .from("tasks")
@@ -978,6 +988,28 @@ export const updateVehicleWrapPhotos = async ({
     };
 };
 
+// Phase 3: M10 replacement - unified wrap photo submission through database function
+// Calls submit_wrap_photos to atomically update vehicle and contract in one transaction
+// To activate: call this instead of updateVehicleWrapPhotos when backend supports it
+export const submitWrapPhotosV3 = async ({contractId, leftPath, rightPath}) => {
+  if (!leftPath || !rightPath) throw new Error('Both photos are required');
+  const {error} = await supabase.rpc('submit_wrap_photos', {
+    p_contract: contractId,
+    p_left: leftPath,
+    p_right: rightPath
+  });
+  if (error) throw error;
+  return {success: true};
+};
+
+// Phase 3: C3b - Create signed URLs for private storage access
+export const signedUrl = async (path, expiresIn = 3600) => {
+  if (!path) return null;
+  const {data, error} = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(path, expiresIn);
+  if (error) throw error;
+  return data.signedUrl;
+};
+
 
 // Get all signed Contracts 
 export const getSignedContracts = async ({email}) => {
@@ -1002,7 +1034,7 @@ export const getSignedContracts = async ({email}) => {
 export const getServiceLocation = async () => {
     const {data, error} = await supabase
         .from('wrap_services')
-        .select('*')
+        .select('id, name, city, latitude, longitude, created_at')
         .order('created_at', {ascending: false});
 
     if (error) {
@@ -1012,42 +1044,12 @@ export const getServiceLocation = async () => {
     return data || [];
 }
 
-export const sendServiceVisitTelegramMessage = async ({botToken, chatId, message}) => {
-    const normalizedBotToken = String(botToken || '').trim();
-    const normalizedChatId = String(chatId || '').trim();
-    const normalizedMessage = String(message || '').trim();
-
-    if (!normalizedBotToken) {
-        throw new Error('bot_token is missing for selected service.');
-    }
-
-    if (!normalizedChatId) {
-        throw new Error('chatid is missing for selected service.');
-    }
-
-    if (!normalizedMessage) {
-        throw new Error('Message is empty.');
-    }
-
-    const response = await fetch(`https://api.telegram.org/bot${normalizedBotToken}/sendMessage`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            chat_id: normalizedChatId,
-            text: normalizedMessage,
-        }),
-    });
-
-    const payload = await response.json().catch(() => null);
-
-    if (!response.ok || !payload?.ok) {
-        throw new Error(payload?.description || `Telegram request failed with status ${response.status}`);
-    }
-
-    return payload?.result || null;
-}
+export const sendServiceVisit = async ({serviceId, contractId, visitAt}) => {
+    const {data, error} = await supabase.functions.invoke('send_service_visit', {
+        body: {serviceId, contractId, visitAt: visitAt.toISOString()}});
+    if (error) throw error;
+    return data;
+};
 
 
 // LOGOUT

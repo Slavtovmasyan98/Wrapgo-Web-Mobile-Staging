@@ -8,7 +8,7 @@ import {Button_} from "../ui/buttons";
 import {ServiceDateTimePicker} from "../ui/ServiceDateTimePicker";
 import {Selector_} from "../ui/selectors";
 
-import {getServiceLocation, getVehicleDataByOTP, sendServiceVisitTelegramMessage} from "../service/service";
+import {getServiceLocation, getVehicleDataByOTP, sendServiceVisit} from "../service/service";
 
 const formatDateTime = (value) => {
     const safeValue = value instanceof Date ? value : new Date();
@@ -185,51 +185,10 @@ export const ServiceVisit = ({contract}) => {
         setIsSubmitting(true);
 
         try {
-            const userDataString = await AsyncStorage.getItem('userData');
-            const userData = userDataString ? JSON.parse(userDataString) : null;
-
-            let vehicleBrand = pickValue(
-                contract?.vehicle_brand,
-                contract?.vehicleBrand,
-                contract?.brand,
-                userData?.vehicleMake,
-                userData?.car_brand,
-                userData?.brand
-            );
-
-            let vehicleModel = pickValue(
-                contract?.vehicle_model,
-                contract?.vehicleModel,
-                contract?.model,
-                userData?.vehicleModel,
-                userData?.car_model
-            );
-
-            const inviteCode = String(userData?.carid || '').trim();
-
-            if (inviteCode) {
-                const vehicleData = await getVehicleDataByOTP(inviteCode);
-                vehicleBrand = pickValue(vehicleData?.mark, vehicleBrand);
-                vehicleModel = pickValue(vehicleData?.model, vehicleModel);
-            }
-
-            const phone = pickValue(userData?.phone, userData?.PhoneNumber, userData?.phoneNumber);
-            const driverName = pickValue(userData?.name, userData?.fullName, userData?.fullname);
-            const dateTimeLabel = formatDateTime(visitDateTime);
-
-            const message = [
-                `Vehicle brand: ${vehicleBrand}`,
-                `Vehicle model: ${vehicleModel}`,
-                `UserData phone: ${phone}`,
-                `UserData name: ${driverName}`,
-                `Date and time: ${dateTimeLabel}`,
-                'For more details contact admin@wrapgo.am',
-            ].join('\n');
-
-            await sendServiceVisitTelegramMessage({
-                botToken: targetService?.bot_token,
-                chatId: targetService?.chatid ?? targetService?.chat_id,
-                message,
+            await sendServiceVisit({
+                serviceId: targetService.id,
+                contractId: contract?.contract_id,
+                visitAt: visitDateTime,
             });
 
             try {
