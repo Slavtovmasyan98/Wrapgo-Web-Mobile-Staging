@@ -1,6 +1,7 @@
 import {supabase} from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
+import * as ImageManipulator from 'expo-image-manipulator';
 import {buildWeeklyStatsUpdate} from './location/weeklyStats';
 import {LOCATION_QUEUE_STORAGE_KEY, LOCATION_TASK_NAME} from './location/constants';
 
@@ -450,14 +451,17 @@ export async function uploadImageToStorage({
     bucket = STORAGE_BUCKET,
     contentType = 'image/jpeg',
 }) {
-    const response = await fetch(uri);
-    const arrayBuffer = await response.arrayBuffer();
+    const small = await ImageManipulator.manipulateAsync(
+        uri, [{resize: {width: 1600}}], {compress: 0.7, format: ImageManipulator.SaveFormat.JPEG});
+    const response = await fetch(small.uri);
+    if (!response.ok) throw new Error('Could not read the selected image.');
+    const body = await response.arrayBuffer();
 
     const {error} = await supabase.storage
         .from(bucket)
-        .upload(storagePath, arrayBuffer, {
-            contentType,
-            upsert: true,
+        .upload(storagePath, body, {
+            contentType: 'image/jpeg',
+            upsert: false,
         });
 
     if (error) {
