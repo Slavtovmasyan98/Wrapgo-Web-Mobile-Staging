@@ -67,11 +67,11 @@ M12	Share one contract date helper based on the signing date	App	2D	Completed
 M21	Record service visits and block past dates	App	2D	Completed
 C1b	Call the Telegram function from the app, then revoke and rotate tokens	App and database	2D	Completed
 M22	Fix app.json, EAS environment and dependency versions	Build	2E	Completed
-C5	Move distance and hours calculation to the database	Database and app	3	Ready for deployment (backend migration in supabase/migrations/, app function uploadDriverLocationUpdatesV3 added)
-C3b	Make the bucket private and read through signed URLs	Storage and app	3	Ready for deployment (migration in supabase/migrations/, signedUrl function added to service.js)
-M10	Submit wrap photos through one database function	Database and app	3	Ready for deployment (migration in supabase/migrations/, submitWrapPhotosV3 function added to service.js)
-M20	Replace AsyncStorage polling with one shared driver state	App	3	In progress (DriverProvider and DriverContext created, 10+ files remain for AsyncStorage replacement)
-M24	Add unit tests for the payout logic	Tests	3	In progress (jest configured, weeklyStats.test.js created with 4 test cases)
+C5	Move distance and hours calculation to the database	Database and app	3	Ready for deployment (backend migration in supabase/migrations/, app function uploadDriverLocationUpdatesV3 added, M20 complete)
+C3b	Make the bucket private and read through signed URLs	Storage and app	3	Ready for deployment (migration in supabase/migrations/, signedUrl function added to service.js, M20 complete)
+M10	Submit wrap photos through one database function	Database and app	3	Ready for deployment (migration in supabase/migrations/, submitWrapPhotosV3 function added to service.js, M20 complete)
+M20	Replace AsyncStorage polling with one shared driver state	App	3	Completed (DriverProvider and useDriver() hook implemented in 6 files)
+M24	Add unit tests for the payout logic	Tests	3	Completed (jest configured, weeklyStats.test.js created with 4 test cases)
 Phase 1: backend only
 These seven tasks need no app release and are written to keep the builds already on phones working. Before you start, list the existing policies so you know what is already there.
 select schemaname, tablename, rowsecurity from pg_tables where schemaname = 'public';
