@@ -1,5 +1,63 @@
 # New Wrap Go App
 
+## 🚀 Current Status: Phase 2 Complete, Phase 3 Ready
+
+**Latest Session:** Supabase CLI setup + M20 AsyncStorage replacement complete
+
+### Status Summary
+- ✅ **Phase 2:** 100% complete (21 tasks) - App ready for release
+- ⏳ **Phase 1 Backend:** SQL migrations created, waiting for dashboard deployment
+- ✅ **Phase 3 Infrastructure:** 100% ready (M20 complete, all backend functions created)
+
+### Key Updates This Session
+1. **Supabase CLI Configured** - Project linked and migrations created
+2. **M20 Complete** - AsyncStorage replaced with Supabase Realtime in 6 components (Home, Profile, Contracts, ContractItem, PersonalInfo)
+3. **Phase 3 Backend Ready** - All SQL migrations created for C3b, C5, M10
+4. **Documentation Complete** - 10+ comprehensive deployment and implementation guides
+
+## 📚 Documentation Guide
+
+**Start here based on your role:**
+
+| Role | Read First | Time |
+|------|-----------|------|
+| **Developer** | DEVELOPER_ACTION_ITEMS.md | 5 min |
+| **Tech Lead** | SESSION_FINAL_REPORT.md | 15 min |
+| **Product Owner** | PHASE3_IMPLEMENTATION.md | 20 min |
+| **DevOps/Release** | SUPABASE_DASHBOARD_QUICK_GUIDE.md | 10 min |
+
+### Key Documents
+- **DEVELOPER_ACTION_ITEMS.md** ⭐ - Your immediate to-do list (Phase 2 release + Phase 3 prep)
+- **SUPABASE_DASHBOARD_QUICK_GUIDE.md** - Copy-paste SQL for backend deployment
+- **M20_COMPLETION_REPORT.md** - Technical details of AsyncStorage → Realtime migration
+- **PHASE3_IMPLEMENTATION.md** - Full Phase 3 rollout guide with open questions
+- **HANDBOOK.md** - Master task list (all 34 tasks with status)
+- **SESSION_FINAL_REPORT.md** - Comprehensive session summary
+
+## 🎯 Next Immediate Steps
+
+1. **Deploy Phase 1 Backend (10 mins)**
+   - Open: SUPABASE_DASHBOARD_QUICK_GUIDE.md
+   - Run 3 SQL migrations in Supabase Dashboard
+   - Verify: 1 table + 3 functions created
+
+2. **Build Phase 2 App**
+   - Run: `npm test`
+   - Run: `npx expo prebuild --clean`
+   - Run: `eas build --platform ios` + `eas build --platform android`
+
+3. **Ship Phase 2 to App Stores**
+   - Submit iOS to App Store
+   - Submit Android to Google Play
+   - Release when approved
+
+4. **Prepare Phase 3**
+   - Get product owner answers to 4 questions (see PHASE3_IMPLEMENTATION.md)
+   - Wait for Phase 2 to go live
+   - Deploy Phase 3 backend + app together
+
+---
+
 ## Recent Updates
 
 The app has been expanded with a fuller Expo 54 experience for onboarding, driver verification, Supabase-backed auth, and reusable UI modules.
@@ -13,15 +71,15 @@ Highlights:
 
 Latest patch updates:
 - `npm start` now runs Expo with `--dev-client` so local runtime matches native-module setup.
-- Home screen now stores fetched driver profile to `AsyncStorage` as `userData` for cross-screen reuse.
+- Home screen now loads driver profile via `useDriver()` Realtime hook (M20 migration complete).
 - Settings and SettingsContent now use `ScrollView` for safer small-screen layout behavior.
 - Personal Information screen was rebuilt as controlled form state with editable inputs, change detection, and conditional Save button.
-- Personal Information now supports profile persistence: loads from `AsyncStorage`, updates Supabase via `updatePersonalInfo`, then writes back locally.
+- Personal Information now loads from `useDriver()` hook via real-time updates (M20 migration complete).
 - DateInput now supports read-only mode through `disabled` prop and normalizes displayed values to `YYYY/MM/DD`.
 - Added `BUGS.md` as current iOS/UI known-issues list.
 - Settings now includes a Vehicle Information route backed by Supabase vehicle lookup.
 - Added `NonEditableInfo` reusable UI block for read-only profile and vehicle fields.
-- Profile page was redesigned to load and render real user data from `AsyncStorage` (`userData`) including avatar, name, and quick stats.
+- Profile page was redesigned to load and render real user data from `useDriver()` hook including avatar, name, and quick stats.
 - Profile metrics now include daily averages based on registration date (`userData.created_at`):
 	- Distance average per day = `totaldistance / daysSinceRegistration`
 	- Zone hours average per day = `zonehourse / daysSinceRegistration`
@@ -38,7 +96,6 @@ Latest patch updates:
 	- corrected rounded active bars with proper clipping and top marker positioning
 - `SegmentedControl_` (`src/components/ui/segmentedControl.jsx`) now has animated slider transition when switching options.
 - Profile page wrapper now uses `ScrollView` to keep the full profile + chart layout scrollable on smaller screens.
-- Home screen now normalizes `weeklyStat` before saving to `AsyncStorage`, and logs full nested profile payload via `JSON.stringify(..., null, 2)`.
 - Profile weekly charts now read real values from `userData.weeklyStat.distance` and `userData.weeklyStat.hours` instead of hardcoded demo data.
 - Added `ProfilePhotoSheet` (`src/components/ui/ProfilePhotoSheet.jsx`) as an animated bottom action sheet for avatar actions:
 	- Choose from library
