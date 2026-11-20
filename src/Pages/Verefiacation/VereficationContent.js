@@ -32,9 +32,10 @@ import Success from '../../components/screens/Success';
 // ------------------------------------------------------------------------
 
 const STORAGE_BUCKET = 'documents';
+const STEP = {INFO: 0, OWNERSHIP: 1, VEHICLE: 2, DOCUMENTS: 3, SELFIE: 4, DONE: 5};
 
 export default function VereficationContent({setPage, signUpInfo}) {
-    const [currentScreen, setCurrentScreen] = React.useState(0); // 0 - 5
+    const [currentScreen, setCurrentScreen] = React.useState(STEP.INFO);
     const [validationErrors, setValidationErrors] = React.useState({});
     const [selfieUploading, setSelfieUploading] = React.useState(false);
     const [selfieError, setSelfieError] = React.useState('');
@@ -90,7 +91,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
     const validateCurrentScreen = () => {
         const nextErrors = {};
 
-        if (currentScreen === 0) {
+        if (currentScreen === STEP.INFO) {
             const phoneDigits = String(collectedData.phoneNumber || '').replace(/\D/g, '');
 
             if (!collectedData.fullName?.trim()) {
@@ -107,13 +108,13 @@ export default function VereficationContent({setPage, signUpInfo}) {
             }
         }
 
-        if (currentScreen === 1) {
+        if (currentScreen === STEP.OWNERSHIP) {
             if (!collectedData.ownVehicle && !collectedData.otherVehicle) {
                 nextErrors.vehicleType = 'Select at least one option';
             }
         }
 
-        if (currentScreen === 3) {
+        if (currentScreen === STEP.DOCUMENTS) {
             const frontView = collectedData.vehicleRegistrationDoc?.frontView;
             const backView = collectedData.vehicleRegistrationDoc?.backView;
             if (!frontView || !backView) {
@@ -121,7 +122,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
             }
         }
 
-        if (currentScreen === 4) {
+        if (currentScreen === STEP.SELFIE) {
             if (!collectedData.selfieLocalUri) {
                 nextErrors.selfie = 'Please take a selfie to continue';
             }
@@ -135,7 +136,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
         if (isSubmittingRef.current) return;
         if (!validateCurrentScreen()) return;
 
-        if (currentScreen === 4) {
+        if (currentScreen === STEP.SELFIE) {
             isSubmittingRef.current = true;
             setSelfieError('');
             setSelfieUploading(true);
@@ -145,8 +146,8 @@ export default function VereficationContent({setPage, signUpInfo}) {
                 // retaking the photo, so we never upload duplicate selfie files.
                 let selfieUrl = collectedData.selfie;
                 if (!selfieUrl || uploadedSelfieRef.current.localUri !== collectedData.selfieLocalUri) {
-                    const userKey = collectedData.email || 'driver';
-                    const storagePath = `vehicle-documents/${userKey}/selfie.jpg`;
+                    const {data: {user}} = await supabase.auth.getUser();
+                    const storagePath = `vehicle-documents/${user.id}/selfie-${Date.now()}.jpg`;
 
                     const result = await uploadImageToStorage({
                         uri: collectedData.selfieLocalUri,
@@ -162,7 +163,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
 
                 // The Auth account and driver record are NOT created here yet -
                 // only once the user presses "Go to Home" on the next screen.
-                setCurrentScreen(5);
+                setCurrentScreen(STEP.DONE);
             } catch (err) {
                 console.log(err);
                 setSelfieError(err?.message || 'Failed to upload selfie. Please try again.');
@@ -173,12 +174,12 @@ export default function VereficationContent({setPage, signUpInfo}) {
             return;
         }
 
-        if (currentScreen < 4) {
+        if (currentScreen < STEP.SELFIE) {
             setCurrentScreen(currentScreen + 1);
             return;
         }
 
-        if (currentScreen === 5) {
+        if (currentScreen === STEP.DONE) {
             isSubmittingRef.current = true;
             setSelfieError('');
             setSelfieUploading(true);
@@ -232,27 +233,26 @@ export default function VereficationContent({setPage, signUpInfo}) {
     return (
         <View style={styles.screen}>
             <View style={{position: 'relative', height: 50, marginBottom: 20}}>
-                <TopControl title="Driver Verification" setLocalPage={() => currentScreen <= 0 ? setPage('signupandsignin') : setCurrentScreen(currentScreen - 1)}/>
+                <TopControl title="Driver Verification" setLocalPage={() => currentScreen <= STEP.INFO ? setPage('signupandsignin') : setCurrentScreen(currentScreen - 1)}/>
             </View>
             <ProgressBar step={5} activeStep={currentScreen} />
             <Text style={styles.screenText}>
-                {currentScreen === 0 && 'Personal Info'}
-                {currentScreen === 1 && 'Vehicle Ownership'}
-                {currentScreen === 2 && 'Vehicle Information'}
-                {currentScreen === 3 && 'Vehicle Documentation'}
-                {/* {currentScreen === 4 && 'Vehicle Photo'} */}
-                {currentScreen === 4 && 'Selfie'}
+                {currentScreen === STEP.INFO && 'Personal Info'}
+                {currentScreen === STEP.OWNERSHIP && 'Vehicle Ownership'}
+                {currentScreen === STEP.VEHICLE && 'Vehicle Information'}
+                {currentScreen === STEP.DOCUMENTS && 'Vehicle Documentation'}
+                {currentScreen === STEP.SELFIE && 'Selfie'}
             </Text>
 
             <View style={styles.body}>
-            {currentScreen === 0 && (
+            {currentScreen === STEP.INFO && (
                 <DriverInfo
                     collectedData={collectedData}
                     setCollectedData={setCollectedData}
                     validationErrors={validationErrors}
                 />
             )}
-            {currentScreen === 1 && (
+            {currentScreen === STEP.OWNERSHIP && (
                 <FormScroll>
                     <VehicleType
                         collectedData={collectedData}
@@ -261,7 +261,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
                     />
                 </FormScroll>
             )}
-            {currentScreen === 2 && (
+            {currentScreen === STEP.VEHICLE && (
                 <FormScroll>
                     <VehicleInfo
                         collectedData={collectedData}
@@ -270,7 +270,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
                     />
                 </FormScroll>
             )}
-            {currentScreen === 3 && (
+            {currentScreen === STEP.DOCUMENTS && (
                 <FormScroll>
                     <VehicleDocuments
                         collectedData={collectedData}
@@ -279,14 +279,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
                     />
                 </FormScroll>
             )}
-            {/* {currentScreen === 4 && (
-                <VehiclePhoto
-                    collectedData={collectedData}
-                    setCollectedData={setCollectedData}
-                    validationErrors={validationErrors}
-                />
-            )} */}
-            {currentScreen === 4 && (
+            {currentScreen === STEP.SELFIE && (
                 <>
                     <Text style={styles.selfieNotice}>Selfie is required to complete registration.</Text>
                     <SelfieScreen
@@ -297,7 +290,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
                 </>
             )}
 
-            {currentScreen === 5 && (
+            {currentScreen === STEP.DONE && (
                 <>
                     <Success
                         title="Selfie Captured"
@@ -310,7 +303,7 @@ export default function VereficationContent({setPage, signUpInfo}) {
 
             <View style={styles.footer}>
                 <Button_
-                    title={selfieUploading ? (currentScreen === 5 ? 'Finishing...' : 'Uploading...') : currentScreen === 5 ? 'Go to Home' : 'Continue'}
+                    title={selfieUploading ? (currentScreen === STEP.DONE ? 'Finishing...' : 'Uploading...') : currentScreen === STEP.DONE ? 'Go to Home' : 'Continue'}
                     onPress={handleContinue}
                     disabled={selfieUploading}
                 />
