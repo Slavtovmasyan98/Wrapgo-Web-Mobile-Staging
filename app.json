@@ -10,10 +10,11 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#040404"
     },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.wrapgo.app",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Allow WrapGo to access your location while using the app so navigation and trip start points are accurate.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow WrapGo to access your location all the time so trip tracking continues in the background.",
@@ -26,7 +27,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#040404"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [

@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -19,8 +20,10 @@ import {
 
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
+SplashScreen.preventAutoHideAsync();
+
 function AppContent() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     LufgaThin: require('./src/styles/lufga/LufgaThin.ttf'),
     LufgaExtraLight: require('./src/styles/lufga/LufgaExtraLight.ttf'),
     LufgaLight: require('./src/styles/lufga/LufgaLight.ttf'),
@@ -57,6 +60,14 @@ function AppContent() {
   const isLogined = session === undefined
     ? null
     : Boolean(session && !session.user.is_anonymous && !recovering);
+
+  const ready = (fontsLoaded || fontError) && isLogined !== null;
+
+  React.useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync();
+    }
+  }, [ready]);
 
   const refreshLocationTracking = React.useCallback(async ({
     requestPermissions = false,
@@ -138,7 +149,7 @@ function AppContent() {
     return () => subscription.remove();
   }, []);
 
-  if (!fontsLoaded || isLogined === null) {
+  if (!ready) {
     return null;
   }
 

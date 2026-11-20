@@ -1,9 +1,7 @@
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState, Text, View, StyleSheet } from "react-native";
-import MapView from "react-native-maps/lib/MapView";
-import { MapMarker as Marker } from "react-native-maps/lib/MapMarker";
-import { PROVIDER_GOOGLE } from "react-native-maps/lib/ProviderConstants";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
 const FALLBACK_COORDINATE = {
   latitude: 40.18874434273496,

@@ -1,10 +1,7 @@
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState, StyleSheet, Text, View } from "react-native";
-import MapView from "react-native-maps/lib/MapView";
-import { MapMarker as Marker } from "react-native-maps/lib/MapMarker";
-import { MapPolyline as Polyline } from "react-native-maps/lib/MapPolyline";
-import { PROVIDER_GOOGLE } from "react-native-maps/lib/ProviderConstants";
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 
 import { Selector_ } from "./selectors";
 
