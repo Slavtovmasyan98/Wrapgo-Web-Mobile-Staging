@@ -2,6 +2,7 @@ import {View, Text, StyleSheet, ScrollView} from "react-native";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {colors} from "../../styles/theme";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useDriver} from "../../state/DriverContext";
 
 // COMPONENTS
 import {SegmentedControl_} from "../../components/ui/segmentedControl";
@@ -27,35 +28,27 @@ export default function Contracts({setLocalPage}) {
     const [errorMessage, setErrorMessage] = useState('');
     const [signedContracts, setSignedContracts] = useState([]);
     const [campaignData, setCampaignData] = useState(null);
+    const {driver: userData} = useDriver();
 
     const loadDriverContracts = useCallback(async () => {
         setLoading(true);
         setErrorMessage('');
 
         try {
-            const userDataString = await AsyncStorage.getItem('userData');
-
-            if (!userDataString) {
+            if (!userData?.email) {
                 setSignedContracts([]);
                 return;
             }
 
-            const parsedUserData = JSON.parse(userDataString);
-
-            if (!parsedUserData?.email) {
-                setSignedContracts([]);
-                return;
-            }
-
-            const rows = await getSignedContracts({email: parsedUserData.email});
+            const rows = await getSignedContracts({email: userData.email});
             setSignedContracts(Array.isArray(rows) ? rows : []);
         } catch (error) {
-            console.error("Error fetching userData/signed contracts:", error);
+            console.error("Error fetching signed contracts:", error);
             setErrorMessage(error?.message || 'Could not load contracts');
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [userData?.email]);
 
     useEffect(() => {
         loadDriverContracts();
@@ -160,6 +153,7 @@ export default function Contracts({setLocalPage}) {
                                 contractId={selectedSignedContract.contract_id}
                                 onStatusUpdated={loadDriverContracts}
                                 setSelectedTab={setSelectedTab}
+                                userData={userData}
                             />
                         ) : (
                             <Text style={{fontSize: 14, color: colors.textSecondary}}>

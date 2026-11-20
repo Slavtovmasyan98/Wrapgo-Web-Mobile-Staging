@@ -40,15 +40,15 @@ const formatDateTimeLabel = (value) => {
     }).format(date);
 };
 
-export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdated, setSelectedTab}) => {
+export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdated, setSelectedTab, userData}) => {
     const [leftSidePhoto, setLeftSidePhoto] = React.useState(null);
     const [rightSidePhoto, setRightSidePhoto] = React.useState(null);
     const [isUploading, setIsUploading] = React.useState(false);
     const [isServiceVisitRegistered, setIsServiceVisitRegistered] = React.useState(false);
-    const [driverContext, setDriverContext] = React.useState({email: null, userId: null, inviteCode: null, contractId: null});
+    const [userId, setUserId] = React.useState(null);
 
     const normalizedStatus = React.useMemo(() => normalizeStatus(status), [status]);
-    const effectiveContractId = contractId ?? driverContext.contractId ?? null;
+    const effectiveContractId = contractId ?? userData?.contractid ?? null;
     const isUnderReview = normalizedStatus === 'under review';
 
     const contractEndDate = React.useMemo(() => {
@@ -60,35 +60,20 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
     }, [data?.created_at, data?.duration]);
 
     React.useEffect(() => {
-        const loadDriverContext = async () => {
-            try {
-                const {data: {user}} = await supabase.auth.getUser();
-                const userDataString = await AsyncStorage.getItem('userData');
-
-                if (!userDataString) {
-                    return;
-                }
-
-                const userData = JSON.parse(userDataString);
-                setDriverContext({
-                    email: userData?.email || null,
-                    userId: user?.id || null,
-                    inviteCode: userData?.carid || null,
-                    contractId: userData?.contractid ?? null,
-                });
-            } catch (error) {
-                console.log('[ContractItem] failed to read userData:', error?.message || error);
+        const getUserId = async () => {
+            const {data: {user}} = await supabase.auth.getUser();
+            if (user) {
+                setUserId(user.id);
             }
         };
-
-        loadDriverContext();
+        getUserId();
     }, []);
 
     React.useEffect(() => {
         let isMounted = true;
 
         const checkServiceVisitRegistration = async () => {
-            if (!driverContext.email || !effectiveContractId) {
+            if (!userData?.email || !effectiveContractId) {
                 setIsServiceVisitRegistered(false);
                 return;
             }
@@ -113,7 +98,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
         return () => {
             isMounted = false;
         };
-    }, [driverContext.email, effectiveContractId]);
+    }, [userData?.email, effectiveContractId]);
 
     const openCameraAndUpload = async (side) => {
         if (!isServiceVisitRegistered) {
@@ -121,7 +106,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             return;
         }
 
-        if (!driverContext.userId) {
+        if (!userId) {
             Alert.alert('User not authenticated', 'Please sign in to upload wrap photos.');
             return;
         }
@@ -145,7 +130,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             }
 
             const timestamp = Date.now();
-            const storagePath = `vehicle-documents/${driverContext.userId}/wrap-${side}-${timestamp}.jpg`;
+            const storagePath = `vehicle-documents/${userId}/wrap-${side}-${timestamp}.jpg`;
 
             const uploadResult = await uploadImageToStorage({
                 uri: cameraResult.assets[0].uri,
@@ -163,10 +148,10 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             }
 
             const updateResult = await updateVehicleWrapPhotos({
-                inviteCode: driverContext.inviteCode,
+                inviteCode: userData?.carid,
                 leftImageUrl: nextLeftUrl,
                 rightImageUrl: nextRightUrl,
-                driverEmail: driverContext.email,
+                driverEmail: userData?.email,
                 contractId: effectiveContractId,
             });
 

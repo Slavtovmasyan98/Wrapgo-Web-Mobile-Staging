@@ -6,6 +6,7 @@ import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from 'expo-image-picker';
 import {supabase} from '../../components/service/supabase';
 import {normalizeWeeklyStat} from '../../utils/weeklyStat';
+import {useDriver} from '../../state/DriverContext';
 // COMPONENT
 import { TopControl } from '../../components/ui/topControl';
 import { ProfileInfoBlock } from '../../components/ui/profileInfoBlock';
@@ -18,32 +19,26 @@ import {requestPhotoPermission} from '../../components/service/photoPermissions'
 // ----------------------------------------------------------
 
 export default function Profile ({setLocalPage}) {
-    const [userData, setUserData] = React.useState(null);
     const [statsStartDate, setStatsStartDate] = React.useState(null);
     const [chartState, setChartState] = React.useState('distance'); // 'distance' or 'hours'
     const [isSheetVisible, setIsSheetVisible] = React.useState(false);
     const [isUpdatingPhoto, setIsUpdatingPhoto] = React.useState(false);
+    const {driver: userData} = useDriver();
     React.useEffect(() => {
-        const fetchUserData = async () => {
+        const fetchStatsStartDate = async () => {
             try {
-                const userDataString = await AsyncStorage.getItem('userData');
-                if (userDataString) {
-                    const userData = JSON.parse(userDataString);
-                    setUserData(userData);
-
-                    if (userData?.email) {
-                        const signedContracts = await getSignedContracts({email: userData.email});
-                        const latestSignedContract = (signedContracts || []).find((row) => row?.signed_at);
-                        setStatsStartDate(latestSignedContract?.signed_at || null);
-                    }
+                if (userData?.email) {
+                    const signedContracts = await getSignedContracts({email: userData.email});
+                    const latestSignedContract = (signedContracts || []).find((row) => row?.signed_at);
+                    setStatsStartDate(latestSignedContract?.signed_at || null);
                 }
             } catch (error) {
-                console.error('Error fetching user data from AsyncStorage:', error);
+                console.error('Error fetching signed contracts:', error);
             }
         };
 
-        fetchUserData();
-    }, []);
+        fetchStatsStartDate();
+    }, [userData?.email]);
 
     const weeklyStat = React.useMemo(
         () => normalizeWeeklyStat(userData?.weeklyStat),
@@ -84,11 +79,6 @@ export default function Profile ({setLocalPage}) {
         return 'Good Evening';
     };
 
-    const persistUserData = React.useCallback(async (nextUserData) => {
-        setUserData(nextUserData);
-        await AsyncStorage.setItem('userData', JSON.stringify(nextUserData));
-    }, []);
-
     const updateSelfie = React.useCallback(async (uri) => {
         setIsUpdatingPhoto(true);
         try {
@@ -113,17 +103,12 @@ export default function Profile ({setLocalPage}) {
             }
 
             await updateDriverSelfie(userData.email, selfieUrl);
-            const nextUserData = {
-                ...userData,
-                selfie: selfieUrl,
-            };
-
-            await persistUserData(nextUserData);
+            // DriverProvider will automatically update via Supabase Realtime
             setIsSheetVisible(false);
         } finally {
             setIsUpdatingPhoto(false);
         }
-    }, [persistUserData, userData]);
+    }, [userData?.email]);
 
     const handleChooseFromLibrary = React.useCallback(async () => {
         try {

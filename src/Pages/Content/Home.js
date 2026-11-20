@@ -6,6 +6,7 @@ import {Feather} from '@expo/vector-icons';
 import {colors} from '../../styles/theme';
 import {contractEnd} from '../../utils/campaign';
 import {normalizeWeeklyStat} from '../../utils/weeklyStat';
+import {useDriver} from '../../state/DriverContext';
 
 // COMPONENTS
 import {Week} from '../../components/ui/Week';
@@ -111,10 +112,10 @@ export default function Home({setLocalPage, onSessionExpired}) {
     const [loading, setLoading] = React.useState(true);
     const [loadError, setLoadError] = React.useState(null);
     const [retryToken, setRetryToken] = React.useState(0);
-    const [userData, setUserData] = React.useState(null);
     const [tasks, setTasks] = React.useState(null);
     const [campaign, setCampaign] = React.useState(null);
     const [signedContractStatus, setSignedContractStatus] = React.useState(null);
+    const {driver: userData} = useDriver();
 
     const mapCoordinate = React.useMemo(() => {
         const latitude = Number(userData?.lat);
@@ -232,48 +233,16 @@ export default function Home({setLocalPage, onSessionExpired}) {
                     return;
                 }
 
-                {
-                    const userData = await getUserDataById(user.id);
-                    const normalizedUserData = {
-                        ...userData,
-                        weeklyStat: normalizeWeeklyStat(userData?.weeklyStat),
-                    };
-
-                    setUserData(normalizedUserData);
-                    // Add user data to the LocalStorage to get access from any screen
-                    await AsyncStorage.setItem(
-                        'userData',
-                        JSON.stringify(normalizedUserData)
-                    );
-
-                    try {
-                        const signedContracts = await getSignedContracts({email: normalizedUserData?.email});
-                        const activeSignedContract = (signedContracts || []).find(
-                            (row) => String(row?.status || '').trim().toLowerCase() === 'active'
+                try {
+                    const tasks = await getTasks();
+                    setTasks(tasks);
+                    if (tasks.length === 0) {
+                        console.log(
+                            '[Tasks] empty result. Check Supabase RLS and task assignment fields (user_id/userid/driver_email/email/fleet/carid).'
                         );
-
-                        if (activeSignedContract) {
-                            setSignedContractStatus(activeSignedContract.status);
-                        } else {
-                            const latestStatus = signedContracts?.[0]?.status || null;
-                            setSignedContractStatus(latestStatus);
-                        }
-                    } catch (signedContractError) {
-                        console.log('[Signed contracts] fetch failed:', signedContractError?.message || signedContractError);
-                        setSignedContractStatus(null);
                     }
-
-                    try {
-                        const tasks = await getTasks();
-                        setTasks(tasks);
-                        if (tasks.length === 0) {
-                            console.log(
-                                '[Tasks] empty result. Check Supabase RLS and task assignment fields (user_id/userid/driver_email/email/fleet/carid).'
-                            );
-                        }
-                    } catch (tasksError) {
-                        console.log('[Tasks] fetch failed:', tasksError?.message || tasksError);
-                    }
+                } catch (tasksError) {
+                    console.log('[Tasks] fetch failed:', tasksError?.message || tasksError);
                 }
             } catch (error) {
                 console.log(error);
@@ -285,6 +254,32 @@ export default function Home({setLocalPage, onSessionExpired}) {
 
         initialize();
     }, [retryToken]);
+
+    // Load signed contracts when userData becomes available
+    React.useEffect(() => {
+        if (!userData?.email) return;
+        
+        const loadContracts = async () => {
+            try {
+                const signedContracts = await getSignedContracts({email: userData?.email});
+                const activeSignedContract = (signedContracts || []).find(
+                    (row) => String(row?.status || '').trim().toLowerCase() === 'active'
+                );
+
+                if (activeSignedContract) {
+                    setSignedContractStatus(activeSignedContract.status);
+                } else {
+                    const latestStatus = signedContracts?.[0]?.status || null;
+                    setSignedContractStatus(latestStatus);
+                }
+            } catch (signedContractError) {
+                console.log('[Signed contracts] fetch failed:', signedContractError?.message || signedContractError);
+                setSignedContractStatus(null);
+            }
+        };
+        
+        loadContracts();
+    }, [userData?.email]);
 
     if (loadError) {
         return (
