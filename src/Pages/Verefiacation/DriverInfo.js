@@ -24,7 +24,7 @@ export default function DriverInfo({collectedData, setCollectedData, validationE
                         setCollectedData({...collectedData, fullName: text});
                     }}
                     style={{marginBottom: spacing.lg}}
-                    disable={false}
+                    editable={true}
                     error={validationErrors.fullName}
                     errorText={validationErrors.fullName}
                 />
@@ -36,7 +36,7 @@ export default function DriverInfo({collectedData, setCollectedData, validationE
                     }}
                     icon={<Feather name="mail" size={20} color={colors.icons} />}
                     style={{marginBottom: spacing.lg}}
-                    disable={false}
+                    editable={true}
                     error={validationErrors.email}
                     errorText={validationErrors.email}
                     type="email-address"

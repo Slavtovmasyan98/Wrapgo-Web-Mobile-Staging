@@ -19,7 +19,7 @@ export default function VehicleInfo({collectedData, setCollectedData, validation
                     setCollectedData({...collectedData, vehicleMake: text});
                 }}
                 style={{marginBottom: spacing.lg}}
-                disable={!readOnly}
+                editable={!readOnly}
                 readOnly={readOnly}
                 error={validationErrors.vehicleMake}
                 errorText={validationErrors.vehicleMake}
@@ -31,7 +31,7 @@ export default function VehicleInfo({collectedData, setCollectedData, validation
                     setCollectedData({...collectedData, vehicleModel: text});
                 }}
                 style={{marginBottom: spacing.lg}}
-                disable={!readOnly}
+                editable={!readOnly}
                 readOnly={readOnly}
                 error={validationErrors.vehicleModel}
                 errorText={validationErrors.vehicleModel}
@@ -43,7 +43,7 @@ export default function VehicleInfo({collectedData, setCollectedData, validation
                     setCollectedData({...collectedData, vehicleYear: text});
                 }}
                 style={{marginBottom: spacing.lg}}
-                disable={!readOnly}
+                editable={!readOnly}
                 readOnly={readOnly}
                 error={validationErrors.vehicleYear}
                 errorText={validationErrors.vehicleYear}

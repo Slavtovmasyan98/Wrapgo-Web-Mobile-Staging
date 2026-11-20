@@ -96,7 +96,7 @@ export default function FleetCode({code = "", userEmail = "", setSettingsPage}) 
             <Text style={styles.title}>Fleet Code</Text>
             <Input_
                 value={fleetCode}
-                disable={false}
+                editable={true}
                 onChangeText={(value) => {
                     setFleetCode(value);
                     setErrorText("");

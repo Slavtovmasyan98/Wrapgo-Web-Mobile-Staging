@@ -9,6 +9,8 @@ export const SIGNIN_FIELDS = [
         label: 'Email',
         icon: 'mail',
         isPassword: false,
+        type: 'email-address',
+        autoCapitalize: 'none',
     },
     {
         key: 'password',

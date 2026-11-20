@@ -124,9 +124,9 @@ export default function PersonalInfo({setPage, setSettingsPage}) {
                 <TopControl title="Personal Information" setLocalPage={() => {setSettingsPage("settings")}} switchTo="settings"/>
             </View>
             <View>
-                <Input_ label="Full Name" disable={false} value={userData.fullName} onChangeText={(value) => handleFieldChange('fullName', value)} />
-                <Input_ label="Email" disable={false} autoCapitalize="none" type="email-address" value={userData.email} onChangeText={(value) => handleFieldChange('email', value)} />
-                <Input_ label="Phone" disable={false} value={formatPhoneDisplay(userData.phone)} onChangeText={(value) => handleFieldChange('phone', value)} />
+                <Input_ label="Full Name" editable={true} value={userData.fullName} onChangeText={(value) => handleFieldChange('fullName', value)} />
+                <Input_ label="Email" editable={true} autoCapitalize="none" type="email-address" value={userData.email} onChangeText={(value) => handleFieldChange('email', value)} />
+                <Input_ label="Phone" editable={true} value={formatPhoneDisplay(userData.phone)} onChangeText={(value) => handleFieldChange('phone', value)} />
                 <DateInput label="Member Since" disabled={true} value={userData.memberSince} />
                 <DateInput label="Date of Birthday" value={userData.dateOfBirth} onChange={(value) => handleFieldChange('dateOfBirth', value)} />
 

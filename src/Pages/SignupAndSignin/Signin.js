@@ -70,8 +70,10 @@ export default function Signin({setLocalPage, setPage}) {
                     icon={<Feather name={field.icon} size={20} color={colors.textMuted} />}
                     isPassword={field.isPassword}
                     value={inputValues[field.key]}
-                    onChangeText={(value) => handleInputChange(field.key, value)}
+                    onChangeText={(value) => handleInputChange(field.key, value.trim())}
                     error={submitAttempted && formErrors[field.key]}
+                    type={field.type}
+                    autoCapitalize={field.autoCapitalize}
                 />
             ))}
             {Boolean(authError) && (

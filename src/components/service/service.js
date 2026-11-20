@@ -167,65 +167,6 @@ const refreshAndCacheDriverByUserId = async (userId) => {
     return data;
 };
 
-const listAllFilesUnderPrefix = async (bucket, prefix) => {
-    const queue = [prefix];
-    const filePaths = [];
-
-    while (queue.length > 0) {
-        const currentPrefix = queue.shift();
-        const {data, error} = await supabase.storage
-            .from(bucket)
-            .list(currentPrefix, {
-                limit: 1000,
-                offset: 0,
-                sortBy: {column: 'name', order: 'asc'},
-            });
-
-        if (error) {
-            const message = String(error.message || '').toLowerCase();
-            if (message.includes('not found')) {
-                continue;
-            }
-            throw error;
-        }
-
-        for (const item of data || []) {
-            const fullPath = currentPrefix ? `${currentPrefix}/${item.name}` : item.name;
-
-            if (item?.metadata) {
-                filePaths.push(fullPath);
-            } else {
-                queue.push(fullPath);
-            }
-        }
-    }
-
-    return filePaths;
-};
-
-const removeFilesByPrefixes = async (bucket, prefixes) => {
-    const allFiles = [];
-
-    for (const prefix of prefixes) {
-        if (!prefix) continue;
-        const files = await listAllFilesUnderPrefix(bucket, prefix);
-        allFiles.push(...files);
-    }
-
-    if (allFiles.length === 0) {
-        return;
-    }
-
-    const chunkSize = 100;
-    for (let i = 0; i < allFiles.length; i += chunkSize) {
-        const chunk = allFiles.slice(i, i + chunkSize);
-        const {error} = await supabase.storage.from(bucket).remove(chunk);
-        if (error) {
-            throw error;
-        }
-    }
-};
-
 // Signup function
 export async function signUpWithEmail(email, password) {
     const {data, error} = await supabase.auth.signUp({

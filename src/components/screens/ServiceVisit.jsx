@@ -223,7 +223,7 @@ export const ServiceVisit = ({contract}) => {
                 `UserData phone: ${phone}`,
                 `UserData name: ${driverName}`,
                 `Date and time: ${dateTimeLabel}`,
-                'For more details contat 094041644 or admin@wrapgo.am',
+                'For more details contact admin@wrapgo.am',
             ].join('\n');
 
             await sendServiceVisitTelegramMessage({

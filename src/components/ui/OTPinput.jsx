@@ -7,6 +7,20 @@ export function OTPinput({value, onChangeText, error}) {
     const inputRefs = React.useRef([]);
 
     const handleInputChange = (text, key, index) => {
+        // Handle pasted codes: split across boxes
+        if (text.length > 1) {
+            const digits = text.replace(/\D/g, '').split('').slice(0, 6);
+            const newValue = {...value};
+            digits.forEach((digit, i) => {
+                newValue[inputKeys[index + i]] = digit;
+            });
+            onChangeText(newValue);
+            // Focus on the last filled box or the next empty box
+            const lastFilledIndex = Math.min(index + digits.length, inputKeys.length - 1);
+            inputRefs.current[lastFilledIndex]?.focus();
+            return;
+        }
+
         const normalizedValue = text.slice(-1);
         onChangeText({...value, [key]: normalizedValue});
 
@@ -38,8 +52,9 @@ export function OTPinput({value, onChangeText, error}) {
                         }}
                         value={value[key]}
                         onChangeText={(text) => handleInputChange(text, key, index)}
-                        keyboardType="text"
-                        maxLength={1}
+                        keyboardType="number-pad"
+                        textContentType="oneTimeCode"
+                        maxLength={6}
                         style={[
                             styles.input,
                             showSuccess && styles.inputSuccess,

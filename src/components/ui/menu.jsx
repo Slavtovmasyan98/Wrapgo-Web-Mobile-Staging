@@ -55,10 +55,7 @@ export function Menu({items, onSelect, current}) {
     }).start();
   }, [activeIndex, step, animatedOffset]);
 
-  const handlePress = (item, index) => {
-    const handlePress = (item) => {
-      onSelect?.(item);
-    };
+  const handlePress = (item) => {
     onSelect?.(item);
   };
 

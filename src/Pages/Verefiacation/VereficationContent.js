@@ -26,7 +26,6 @@ import DriverInfo from './DriverInfo';
 import VehicleType from './VehicleType';
 import VehicleInfo from './VehicleInfo';
 import VehicleDocuments from './VehicleDocuments';
-import VehiclePhoto from './VehiclePhoto';
 import SelfieScreen from './Selfie';
 import Success from '../../components/screens/Success';
 // ------------------------------------------------------------------------

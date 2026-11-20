@@ -29,7 +29,7 @@ export default function HowItWorks() {
             "title" : "Join campaigns",
             "description" : "Brands launch campaigns through WrapGo. You have 4 hours to accept an offer before it expires.",
             "image" : <Join width={139} height={139} color={colors.icons}/>,
-            "imageDescription" : "No upfront costs. The wrap is safe for your vehicle. Once wrapped, you are ready to earn in Yerevan. Weekly photo verification required.",
+            "imageDescription" : "Review brand campaigns and accept the ones that work for you. Active drivers get access to the best campaigns first.",
             buttonTitle: "Next"
         },
         {
@@ -68,7 +68,7 @@ export default function HowItWorks() {
     
     const [showSheet, setShowSheet] = React.useState(true);
 
-    const handelClick = async () => {
+    const handleClick = async () => {
         if(state < stepContent.length - 1){
             setState(state + 1)
         }else{
@@ -98,7 +98,7 @@ export default function HowItWorks() {
                         </View>
                     </ScrollView>
 
-                    <Button_ title={stepContent[state].buttonTitle} onPress={handelClick} style={{marginTop: 12}}/>
+                    <Button_ title={stepContent[state].buttonTitle} onPress={handleClick} style={{marginTop: 12}}/>
                 </View>
             </BottomSheet>
         </View>

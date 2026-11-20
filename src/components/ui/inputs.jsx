@@ -41,8 +41,8 @@ export const Input_ = ({
   icon,
   isPassword,
   readOnly = false,
-  disable = true,
-  type = 'text',
+  editable = true,
+  type = 'default',
   autoCapitalize = 'sentences',
   autoCorrect = true,
   }) => {
@@ -66,7 +66,7 @@ export const Input_ = ({
   const labelText = label;
   const renderedIcon =
     typeof icon === 'function' ? icon({isActive, error}) : icon;
-  const [disableInput, setDisableInput] = useState(disable);
+  const [isEditable, setIsEditable] = useState(editable);
 
   const handleChangeText = (nextText) => {
     if (type === 'phone-pad') {
@@ -140,7 +140,7 @@ export const Input_ = ({
             style,
           ]}
           secureTextEntry={Boolean(isPassword) && !isPasswordVisibleState}
-          editable={!readOnly && disableInput}
+          editable={!readOnly && isEditable}
           maxLength={type === 'phone-pad' ? 15 : undefined}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
