@@ -113,7 +113,8 @@ export default function VehicleDocuments({collectedData, setCollectedData, valid
             ) : null}
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </ScrollView>
-    };
+        
+    );
 
     return (
         <ScrollView
@@ -122,36 +123,34 @@ export default function VehicleDocuments({collectedData, setCollectedData, valid
             showsVerticalScrollIndicator={false}
         >
             <UploadDocuments
-<<<<<<< HEAD
                 insideText={uploading.front ? 'Uploading front document...' : 'Upload the front view of your\nvehicle passport'}
                 onPress={() => onPressUpload('front')}
                 disabled={uploading.front || uploading.back}
                 loading={uploading.front}
-=======
+            />
+            <UploadDocuments
                 insideText={uploading.front ? 'Saving front photo...' : 'Take a photo of the front of your\nvehicle registration'}
                 onPress={() => onPressPhoto('front')}
                 disabled={uploading.front || uploading.back}
                 loading={uploading.front}
                 icon="camera"
->>>>>>> bugfix/runtime-permissions
             />
             {documents.frontView ? (
                 <Image source={{uri: documents.frontView}} style={styles.preview} resizeMode="cover" />
             ) : null}
 
             <UploadDocuments
-<<<<<<< HEAD
                 insideText={uploading.back ? 'Uploading back document...' : 'Upload the back view of your\nvehicle passport'}
                 onPress={() => onPressUpload('back')}
                 disabled={uploading.front || uploading.back}
                 loading={uploading.back}
-=======
+            />
+            <UploadDocuments
                 insideText={uploading.back ? 'Saving back photo...' : 'Take a photo of the back of your\nvehicle registration'}
                 onPress={() => onPressPhoto('back')}
                 disabled={uploading.front || uploading.back}
                 loading={uploading.back}
                 icon="camera"
->>>>>>> bugfix/runtime-permissions
                 style={{marginTop: spacing.lg}}
             />
             {documents.backView ? (
