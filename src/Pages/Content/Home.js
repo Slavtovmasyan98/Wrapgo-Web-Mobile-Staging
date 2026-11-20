@@ -420,6 +420,13 @@ export default function Home({setLocalPage, onSessionExpired}) {
                 </View>
             )}
 
+            {userData?.status !== 'In Progress' && hasAnySignedContract && !hasActiveSignedContract && (
+                <View style={{alignItems: 'center', marginTop: 20, gap: 12}}>
+                    <Text style={styles.infoText}>Your contract is waiting for the wrap. Book a service visit to continue.</Text>
+                    <Button_ title="Open Contracts" onPress={() => setLocalPage('contracts')} />
+                </View>
+            )}
+
             {!hasAnySignedContract && (
                 <View style={{display: 'flex', alignItems: 'center', marginTop: 20}}>
                     <Text style={styles.infoText}>You don't have a contract yet. Please contact your fleet manager.</Text>
