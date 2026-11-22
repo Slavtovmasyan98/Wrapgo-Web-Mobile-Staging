@@ -64,6 +64,8 @@ function AppContent() {
 
   const ready = (fontsLoaded || fontError) && isLogined !== null;
 
+  console.log('[App] State - session:', !!session, 'isLogined:', isLogined, 'ready:', ready, 'trackingState.ready:', trackingState.ready, 'isExpoGo:', isExpoGo);
+
   React.useEffect(() => {
     if (ready) {
       SplashScreen.hideAsync();
@@ -124,6 +126,10 @@ function AppContent() {
       return undefined;
     }
 
+    if (!isLogined) {
+      return undefined;
+    }
+
     refreshLocationTracking();
 
     const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
@@ -139,7 +145,7 @@ function AppContent() {
         queueSyncSubscriptionRef.current = null;
       }
     };
-  }, [refreshLocationTracking]);
+  }, [refreshLocationTracking, isLogined]);
 
   // Add Supabase token refresh handlers
   React.useEffect(() => {
@@ -155,6 +161,7 @@ function AppContent() {
   }
 
   if (isLogined && !trackingState.ready) {
+    console.log('[App] Showing LocationPermissionGate. isLogined:', isLogined, 'trackingState:', trackingState);
     return (
       <View style={styles.screen}>
         <LocationPermissionGate

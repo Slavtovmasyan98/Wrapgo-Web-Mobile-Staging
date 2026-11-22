@@ -166,22 +166,6 @@ export const Input_ = ({
             )}
           </Pressable>
         )}
-        {
-          !disableInput && !readOnly && (
-            <Pressable onPress={() => setDisableInput(true)}
-              style={{
-                position: 'absolute',
-                right: 15,
-                top: 0,
-                height: 55,
-                justifyContent: 'center',
-                zIndex: 1,
-              }}
-            >
-              <Feather name="edit" color={colors.textMuted} size={20} />
-            </Pressable>
-          )
-        }
       </View>
 
       {hasError && (

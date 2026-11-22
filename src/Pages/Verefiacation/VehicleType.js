@@ -75,7 +75,8 @@ export default function VehicleType({collectedData, setCollectedData, validation
                     vehicleYear: vehicleData?.year || '',
                 }));
             })
-            .catch(() => {
+            .catch((err) => {
+                console.log('Vehicle lookup error:', err, 'Code:', otpValue);
                 setOtpError('Invite code not found');
                 setCollectedData((prev) => ({
                     ...prev,
@@ -117,6 +118,7 @@ export default function VehicleType({collectedData, setCollectedData, validation
                                     otp: Object.values(nextOtp).join(''),
                                 }));
                             }}
+                            allowLetters={true}
                         />
                         {isOtpLoading ? <Text style={styles.helperText}>Loading vehicle data...</Text> : null}
                         {otpError ? <Text style={styles.errorText}>{otpError}</Text> : null}

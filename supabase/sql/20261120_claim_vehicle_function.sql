@@ -5,9 +5,9 @@ returns table (mark text, model text, year int, plate text)
 language sql security definer set search_path = public as $$
   update vehicles
      set used = true, signeddriveremail = auth.jwt()->>'email'
-   where invite_code = code
+   where lower(invite_code) = lower(code)
      and (used is not true or signeddriveremail = auth.jwt()->>'email')
-  returning mark, model, year, plate
+  returning mark, model, year::int, plate
 $$;
 
 revoke execute on function public.claim_vehicle(text) from anon, public;

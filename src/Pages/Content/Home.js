@@ -115,7 +115,7 @@ export default function Home({setLocalPage, onSessionExpired}) {
     const [tasks, setTasks] = React.useState(null);
     const [campaign, setCampaign] = React.useState(null);
     const [signedContractStatus, setSignedContractStatus] = React.useState(null);
-    const {driver: userData} = useDriver();
+    const {driver: userData, refresh: refreshDriver, loadError: driverLoadError} = useDriver();
 
     const mapCoordinate = React.useMemo(() => {
         const latitude = Number(userData?.lat);
@@ -214,6 +214,14 @@ export default function Home({setLocalPage, onSessionExpired}) {
         const initialize = async () => {
             try {
                 setLoadError(null);
+                
+                // If driver context has an error, propagate it
+                if (driverLoadError) {
+                    setLoadError(driverLoadError);
+                    setLoading(false);
+                    return;
+                }
+
                 const completed = await AsyncStorage.getItem(
                     'howItWorksCompleted'
                 );
@@ -253,7 +261,7 @@ export default function Home({setLocalPage, onSessionExpired}) {
         };
 
         initialize();
-    }, [retryToken]);
+    }, [retryToken, driverLoadError]);
 
     // Load signed contracts when userData becomes available
     React.useEffect(() => {
@@ -285,10 +293,13 @@ export default function Home({setLocalPage, onSessionExpired}) {
         return (
             <View style={styles.errorScreen}>
                 <Text style={styles.errorText}>{loadError}</Text>
-                <Button_ title="Retry" onPress={() => {
+                <Button_ title="Retry" onPress={async () => {
                     setLoading(true);
                     setLoadError(null);
                     setRetryToken((token) => token + 1);
+                    if (typeof refreshDriver === 'function') {
+                        await refreshDriver();
+                    }
                 }} />
             </View>
         );

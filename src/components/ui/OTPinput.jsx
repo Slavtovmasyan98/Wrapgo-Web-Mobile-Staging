@@ -2,26 +2,31 @@ import {TextInput, StyleSheet, View} from 'react-native';
 import React from 'react';
 import {colors, radius, spacing, typography} from '../../styles/theme';
 
-export function OTPinput({value, onChangeText, error}) {
+export function OTPinput({value, onChangeText, error, allowLetters = true}) {
     const inputKeys = ['input1', 'input2', 'input3', 'input4', 'input5', 'input6'];
     const inputRefs = React.useRef([]);
 
     const handleInputChange = (text, key, index) => {
+        // Filter to allow only alphanumeric characters if allowLetters is true, else only digits
+        const filtered = allowLetters 
+            ? text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+            : text.replace(/\D/g, '');
+
         // Handle pasted codes: split across boxes
-        if (text.length > 1) {
-            const digits = text.replace(/\D/g, '').split('').slice(0, 6);
+        if (filtered.length > 1) {
+            const chars = filtered.split('').slice(0, 6);
             const newValue = {...value};
-            digits.forEach((digit, i) => {
-                newValue[inputKeys[index + i]] = digit;
+            chars.forEach((char, i) => {
+                newValue[inputKeys[index + i]] = char;
             });
             onChangeText(newValue);
             // Focus on the last filled box or the next empty box
-            const lastFilledIndex = Math.min(index + digits.length, inputKeys.length - 1);
+            const lastFilledIndex = Math.min(index + chars.length, inputKeys.length - 1);
             inputRefs.current[lastFilledIndex]?.focus();
             return;
         }
 
-        const normalizedValue = text.slice(-1);
+        const normalizedValue = filtered.slice(-1);
         onChangeText({...value, [key]: normalizedValue});
 
         if (normalizedValue && index < inputKeys.length - 1) {
@@ -52,8 +57,8 @@ export function OTPinput({value, onChangeText, error}) {
                         }}
                         value={value[key]}
                         onChangeText={(text) => handleInputChange(text, key, index)}
-                        keyboardType="number-pad"
-                        textContentType="oneTimeCode"
+                        keyboardType={allowLetters ? "default" : "number-pad"}
+                        textContentType={allowLetters ? "none" : "oneTimeCode"}
                         maxLength={6}
                         style={[
                             styles.input,
