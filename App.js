@@ -11,6 +11,7 @@ import { useRecovering } from './src/components/service/authFlow';
 import { DriverProvider } from './src/state/DriverContext';
 import Content from './src/Pages/Content';
 import LocationPermissionGate from './src/components/screens/LocationPermissionGate';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import {
   ensureLocationTrackingStarted,
   getLocationTrackingPrerequisites,
@@ -35,6 +36,12 @@ function AppContent() {
     LufgaExtraBold: require('./src/styles/lufga/LufgaExtraBold.ttf'),
     LufgaBlack: require('./src/styles/lufga/LufgaBlack.ttf'),
   });
+
+  if (fontError) {
+    console.error('[App] Font loading error:', fontError);
+  }
+
+  console.log('[App] AppContent mounted. Fonts loaded:', fontsLoaded, 'Font error:', !!fontError);
 
   const [session, setSession] = React.useState(undefined);
   const recovering = useRecovering();
@@ -200,9 +207,11 @@ function AppContent() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AppContent />
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
 
