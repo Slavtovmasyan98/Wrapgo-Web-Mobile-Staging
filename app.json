@@ -38,7 +38,7 @@
         "FOREGROUND_SERVICE_LOCATION"
       ],
       "package": "com.wrapgo.app",
-      "versionCode": 1
+      "versionCode": 3
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -72,6 +72,12 @@
           "recordAudioAndroid": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fad7b0c4-4d47-4938-9420-1544442e6332"
+      }
+    },
+    "owner": "azngload"
   }
 }

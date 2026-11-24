@@ -12,7 +12,6 @@ import {useDriver} from '../../state/DriverContext';
 import {Week} from '../../components/ui/Week';
 import HowItWorks from '../../components/screens/HowItWorks';
 import {StatusBar_} from '../../components/ui/statusBar';
-import Map from '../../components/ui/Map';
 import { StatsInfo } from '../../components/ui/StatsInfo';
 // ----------------------------------------------------------
 
