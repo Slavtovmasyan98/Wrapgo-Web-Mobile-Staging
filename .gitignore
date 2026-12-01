@@ -29,7 +29,7 @@ credentials/
 # Supabase local
 supabase/.temp/
 supabase/.branches/
-supabase
+
 # Metro
 .metro-health-check*
 
