@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet, Image, Alert, Linking} from "react-native";
+import {View, Text, StyleSheet, Image, Alert} from "react-native";
 import React, {useEffect} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {colors} from "../../styles/theme";
@@ -8,7 +8,8 @@ import {Button_} from "../ui/buttons";
 import {ServiceDateTimePicker} from "../ui/ServiceDateTimePicker";
 import {Selector_} from "../ui/selectors";
 
-import {getServiceLocation, getVehicleDataByOTP, sendServiceVisit} from "../service/service";
+import {getServiceLocation, sendServiceVisit, getRegisteredServiceVisit} from "../service/service";
+import {buildCoordinate, openServiceNavigation} from "../../utils/serviceNavigation";
 
 const formatDateTime = (value) => {
     const safeValue = value instanceof Date ? value : new Date();
@@ -42,37 +43,6 @@ const pickValue = (...values) => {
     return 'Not specified';
 };
 
-const buildCoordinate = (service) => {
-    if (!service) {
-        return null;
-    }
-
-    if (Array.isArray(service) && service.length >= 2) {
-        return buildCoordinate({latitude: service[0], longitude: service[1]});
-    }
-
-    const latitude = service.latitude ?? service.lat ?? service.service_lat ?? service.serviceLatitude;
-    const longitude = service.longitude ?? service.lng ?? service.lon ?? service.lan ?? service.service_lng ?? service.service_lon ?? service.serviceLongitude;
-    const coordinates = service.coordinates ?? service.coords;
-
-    if (latitude == null || longitude == null) {
-        if (Array.isArray(coordinates) && coordinates.length >= 2) {
-            return buildCoordinate({latitude: coordinates[0], longitude: coordinates[1]});
-        }
-
-        return null;
-    }
-
-    const parsedLatitude = Number(latitude);
-    const parsedLongitude = Number(longitude);
-
-    if (!Number.isFinite(parsedLatitude) || !Number.isFinite(parsedLongitude)) {
-        return null;
-    }
-
-    return {latitude: parsedLatitude, longitude: parsedLongitude};
-};
-
 const normalizeServiceOptions = (services) => (Array.isArray(services) ? services : [])
     .map((service, index) => ({
         value: String(service?.id ?? service?.service_id ?? service?.name ?? index),
@@ -81,37 +51,6 @@ const normalizeServiceOptions = (services) => (Array.isArray(services) ? service
         raw: service,
     }));
 
-const openServiceNavigation = async (service) => {
-    const coordinate = buildCoordinate(service);
-
-    if (!coordinate) {
-        throw new Error('Selected service does not have map coordinates.');
-    }
-
-    const destination = `${coordinate.latitude},${coordinate.longitude}`;
-    const encodedLabel = encodeURIComponent(service?.name || service?.title || 'Service');
-    const mapUrls = [
-        `geo:0,0?q=${destination}(${encodedLabel})`,
-        `comgooglemaps://?daddr=${destination}&directionsmode=driving`,
-        `yandexmaps://maps.yandex.com/?rtext=~${destination}&rtt=auto`,
-        `maps://?daddr=${destination}&dirflg=d`,
-        `https://www.google.com/maps/dir/?api=1&destination=${destination}`,
-    ];
-
-    for (const url of mapUrls) {
-        try {
-            if (await Linking.canOpenURL(url)) {
-                await Linking.openURL(url);
-                return;
-            }
-        } catch (error) {
-            console.warn('Failed to open map URL:', error);
-        }
-    }
-
-    throw new Error('No map application is available on this phone.');
-};
-
 export const ServiceVisit = ({contract}) => {
     const [serviceLocation, setServiceLocation] = React.useState([]);
     const [selectedService, setSelectedService] = React.useState(null);
@@ -119,6 +58,7 @@ export const ServiceVisit = ({contract}) => {
     const [serviceLocationError, setServiceLocationError] = React.useState(null);
     const [isServiceLocationLoading, setIsServiceLocationLoading] = React.useState(true);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
+    const [isRegistered, setIsRegistered] = React.useState(false);
 
     const serviceOptions = React.useMemo(() => normalizeServiceOptions(serviceLocation), [serviceLocation]);
     const selectedServiceOption = React.useMemo(
@@ -170,6 +110,42 @@ export const ServiceVisit = ({contract}) => {
         };
     }, [contract]);
 
+    useEffect(() => {
+        let isMounted = true;
+
+        if (!contract?.contract_id) {
+            setIsRegistered(false);
+            return undefined;
+        }
+
+        getRegisteredServiceVisit({contractId: contract.contract_id})
+            .then((visit) => {
+                if (!isMounted || !visit) {
+                    return;
+                }
+
+                setIsRegistered(true);
+                setVisitDateTime(new Date(visit.visit_at));
+                const registeredService = serviceLocation.find((s) => String(s.id) === String(visit.service_id));
+                if (registeredService) {
+                    setSelectedService(registeredService);
+                }
+            })
+            .catch((error) => console.warn('Failed to check service visit:', error?.message || error));
+
+        return () => {
+            isMounted = false;
+        };
+    }, [contract?.contract_id, serviceLocation]);
+
+    const handleOpenMap = React.useCallback(async () => {
+        try {
+            await openServiceNavigation(selectedService || serviceLocation[0]);
+        } catch (error) {
+            Alert.alert('Map unavailable', error?.message || 'Could not open the map.');
+        }
+    }, [selectedService, serviceLocation]);
+
     const handleSendServiceVisit = React.useCallback(async () => {
         if (isSubmitting) {
             return;
@@ -191,16 +167,8 @@ export const ServiceVisit = ({contract}) => {
                 visitAt: visitDateTime,
             });
 
-            try {
-                await openServiceNavigation(targetService);
-                Alert.alert('Success', 'Service visit details sent successfully.');
-            } catch (navigationError) {
-                console.warn('Failed to open service navigation:', navigationError);
-                Alert.alert(
-                    'Message sent',
-                    'Service visit details were sent, but no map application could be opened.'
-                );
-            }
+            setIsRegistered(true);
+            Alert.alert('Success', 'Service visit details sent successfully.');
         } catch (error) {
             console.warn('Failed to send service visit details:', error);
             Alert.alert('Send failed', error?.message || 'Could not send service visit details.');
@@ -245,19 +213,32 @@ export const ServiceVisit = ({contract}) => {
                 <Text style={styles.errorText}>{serviceLocationError}</Text>
             ) : null}
 
-            <ServiceDateTimePicker
-                label="Date and time"
-                value={visitDateTime}
-                onChange={setVisitDateTime}
-                minimumDate={new Date()}
-            />
+            {isRegistered ? (
+                <Text style={styles.secondaryText}>Visit: {formatDateTime(visitDateTime)}</Text>
+            ) : (
+                <ServiceDateTimePicker
+                    label="Date and time"
+                    value={visitDateTime}
+                    onChange={setVisitDateTime}
+                    minimumDate={new Date()}
+                />
+            )}
 
-            <Button_
-                title={isSubmitting ? 'Sending...' : 'Send to service'}
-                onPress={handleSendServiceVisit}
-                disabled={isSubmitting || isServiceLocationLoading || serviceLocation.length === 0}
-                style={styles.submitButton}
-            />
+            {isRegistered ? (
+                <Button_
+                    title="Open Map"
+                    onPress={handleOpenMap}
+                    disabled={serviceLocation.length === 0}
+                    style={styles.submitButton}
+                />
+            ) : (
+                <Button_
+                    title={isSubmitting ? 'Sending...' : 'Send to service'}
+                    onPress={handleSendServiceVisit}
+                    disabled={isSubmitting || isServiceLocationLoading || serviceLocation.length === 0}
+                    style={styles.submitButton}
+                />
+            )}
             </View>
         </View>
     );

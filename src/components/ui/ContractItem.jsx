@@ -10,10 +10,12 @@ import {contractEnd} from "../../utils/campaign";
 // COMPONENTS
 import {Button_} from "../ui/buttons";
 import {
-    hasRegisteredServiceVisit,
+    getRegisteredServiceVisit,
+    getServiceLocation,
     uploadImageToStorage,
     updateVehicleWrapPhotos,
 } from "../service/service";
+import {openServiceNavigation} from "../../utils/serviceNavigation";
 import {requestPhotoPermission} from "../service/photoPermissions";
 // --------------------------------------------------------------
 
@@ -46,6 +48,17 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
     const [isUploading, setIsUploading] = React.useState(false);
     const [isServiceVisitRegistered, setIsServiceVisitRegistered] = React.useState(false);
     const [userId, setUserId] = React.useState(null);
+    const [visitServiceId, setVisitServiceId] = React.useState(null);
+
+    const handleOpenMap = async () => {
+        try {
+            const services = await getServiceLocation();
+            const service = services.find((s) => String(s.id) === String(visitServiceId)) || services[0];
+            await openServiceNavigation(service);
+        } catch (error) {
+            Alert.alert('Map unavailable', error?.message || 'Could not open the map.');
+        }
+    };
 
     const normalizedStatus = React.useMemo(() => normalizeStatus(status), [status]);
     const effectiveContractId = contractId ?? userData?.contractid ?? null;
@@ -79,11 +92,12 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
             }
 
             try {
-                const isRegistered = await hasRegisteredServiceVisit({
+                const visit = await getRegisteredServiceVisit({
                     contractId: effectiveContractId,
                 });
                 if (isMounted) {
-                    setIsServiceVisitRegistered(isRegistered);
+                    setIsServiceVisitRegistered(!!visit);
+                    setVisitServiceId(visit?.service_id ?? null);
                 }
             } catch (error) {
                 console.warn('[ContractItem] failed to check service visit registration:', error?.message || error);
@@ -101,11 +115,6 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
     }, [userData?.email, effectiveContractId]);
 
     const openCameraAndUpload = async (side) => {
-        if (!isServiceVisitRegistered) {
-            Alert.alert('Register service visit first', 'Open the Service visit tab and send your visit details before taking wrap photos.');
-            return;
-        }
-
         if (!userId) {
             Alert.alert('User not authenticated', 'Please sign in to upload wrap photos.');
             return;
@@ -189,19 +198,7 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
                 {!!signedAt && <Text style={styles.description}>Signed at: {formatDateTimeLabel(signedAt)}</Text>}
             </View>
 
-            {!isUnderReview && !isServiceVisitRegistered && (
-                <View style={styles.visitRequired}>
-                    <Text style={styles.visitRequiredText}>
-                        Register a service visit first. After sending your visit details in the Service visit tab, you can take the wrap photos here.
-                    </Text>
-                    <Button_
-                        title="Register service visit"
-                        onPress={() => setSelectedTab("service_visit")}
-                    />
-                </View>
-            )}
-
-            {!isUnderReview && isServiceVisitRegistered && (
+            {!isUnderReview && (
                 <>
                     <View style={[styles.photoButtons, {display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, marginBottom: 10}]}>
                         <Pressable style={styles.sidePick} onPress={() => openCameraAndUpload('left')} disabled={isUploading}>
@@ -214,12 +211,21 @@ export const ContractItem = ({data, status, signedAt, contractId, onStatusUpdate
                         </Pressable>
                     </View>
 
-                    <Button_
-                        title={(leftSidePhoto && rightSidePhoto) ? "Go Active" : "Go to Wrap"}
-                        onPress={() => setSelectedTab("service_visit")}
-                        style={{marginTop: 10}}
-                        disabled={isUploading}
-                    />
+                    {isServiceVisitRegistered ? (
+                        <Button_
+                            title="Open Map"
+                            onPress={handleOpenMap}
+                            style={{marginTop: 10}}
+                            disabled={isUploading}
+                        />
+                    ) : (
+                        <Button_
+                            title="Register service visit"
+                            onPress={() => setSelectedTab("service_visit")}
+                            style={{marginTop: 10}}
+                            disabled={isUploading}
+                        />
+                    )}
                 </>
             )}
         </View>

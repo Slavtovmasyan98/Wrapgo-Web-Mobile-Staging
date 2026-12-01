@@ -2,7 +2,7 @@
   "expo": {
     "name": "WrapGo",
     "slug": "wrapgo_application",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -38,7 +38,7 @@
         "FOREGROUND_SERVICE_LOCATION"
       ],
       "package": "com.wrapgo.app",
-      "versionCode": 3
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"

@@ -19,6 +19,17 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+*.keystore
+credentials.json
+credentials/
+
+# logs
+*.log
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+supabase
 # Metro
 .metro-health-check*
 

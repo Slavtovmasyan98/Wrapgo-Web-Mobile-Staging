@@ -22,7 +22,15 @@ const getServiceVisitRegistrationStorageKey = ({email, contractId}) => {
     return `${SERVICE_VISIT_REGISTRATION_KEY}:${encodeURIComponent(normalizedEmail)}:${encodeURIComponent(normalizedContractId)}`;
 };
 
-export const hasRegisteredServiceVisit = async ({contractId}) => {
+export const getRegisteredServiceVisit = async ({contractId}) => {
+   const {data, error} = await supabase.from('service_visits')
+     .select('id, service_id, visit_at').eq('contract_id', contractId)
+     .order('created_at', {ascending: false}).limit(1).maybeSingle();
+   if (error) throw error;
+   return data || null;
+ };
+
+ export const hasRegisteredServiceVisit = async ({contractId}) => {
   const {count, error} = await supabase.from('service_visits')
     .select('id', {count: 'exact', head: true}).eq('contract_id', contractId);
   if (error) throw error;
@@ -1046,8 +1054,21 @@ export const getServiceLocation = async () => {
 
 export const sendServiceVisit = async ({serviceId, contractId, visitAt}) => {
     const {data, error} = await supabase.functions.invoke('send_service_visit', {
-        body: {serviceId, contractId, visitAt: visitAt.toISOString()}});
-    if (error) throw error;
+        body: {serviceId, contractId, visitAt: visitAt.toISOString()},
+    });
+    if (error) {
+        const response = error.context;
+        const errorBody = response && typeof response.clone === 'function'
+            ? await response.clone().json().catch(() => null)
+            : null;
+
+        if (typeof errorBody?.message === 'string') {
+            const code = typeof errorBody.code === 'string' ? ` (${errorBody.code})` : '';
+            throw new Error(`${errorBody.message}${code}`);
+        }
+
+        throw error;
+    }
     return data;
 };
 
