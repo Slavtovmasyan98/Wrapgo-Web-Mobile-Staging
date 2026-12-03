@@ -1,5 +1,7 @@
 {
-  "cli": {"appVersionSource": "local"},
+  "cli": {
+    "appVersionSource": "local"
+  },
   "build": {
     "base": {
       "env": {
@@ -12,21 +14,23 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://rshhhtxokegviwblosur.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzaGhodHhva2Vndml3Ymxvc3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTYwOTQsImV4cCI6MjA5MTA3MjA5NH0.H9ioTJIOA-baP00ugGkxGWhTP_67oQHu_ZPsuVF4fnc"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://mixszriwnnpkubupbynq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1peHN6cml3bm5wa3VidXBieW5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjM1MzAsImV4cCI6MjExMTczOTUzMH0.MIDFuoIZk_BVoe95waaiexVtAt6_nxRw8Rpu87KG8tc"
       }
     },
     "preview": {
       "extends": "base",
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://rshhhtxokegviwblosur.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzaGhodHhva2Vndml3Ymxvc3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTYwOTQsImV4cCI6MjA5MTA3MjA5NH0.H9ioTJIOA-baP00ugGkxGWhTP_67oQHu_ZPsuVF4fnc"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://mixszriwnnpkubupbynq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1peHN6cml3bm5wa3VidXBieW5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjM1MzAsImV4cCI6MjExMTczOTUzMH0.MIDFuoIZk_BVoe95waaiexVtAt6_nxRw8Rpu87KG8tc"
       }
     },
     "production": {
       "extends": "base",
-      "android": {"buildType": "app-bundle"},
+      "android": {
+        "buildType": "app-bundle"
+      },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://rshhhtxokegviwblosur.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzaGhodHhva2Vndml3Ymxvc3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTYwOTQsImV4cCI6MjA5MTA3MjA5NH0.H9ioTJIOA-baP00ugGkxGWhTP_67oQHu_ZPsuVF4fnc"
@@ -34,4 +38,3 @@
     }
   }
 }
-
